@@ -1,0 +1,10 @@
+CREATE TABLE cache (
+    chave TEXT NOT NULL PRIMARY KEY,
+    conteudo TEXT NOT NULL
+);
+
+ler:
+SELECT conteudo FROM cache WHERE chave = ?;
+
+salvar:
+INSERT OR REPLACE INTO cache(chave, conteudo) VALUES (?, ?);

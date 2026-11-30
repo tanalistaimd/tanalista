@@ -3,6 +3,9 @@ package br.ufrn.tanalista.domain
 enum class MotivoFalha {
     SEM_CONEXAO,
     RESPOSTA_INVALIDA,
+    SESSAO_EXPIRADA,
+    SERVIDOR_INDISPONIVEL,
+    ARMAZENAMENTO,
     LISTA_INEXISTENTE,
     LISTA_INVALIDA,
     LISTA_DUPLICADA,

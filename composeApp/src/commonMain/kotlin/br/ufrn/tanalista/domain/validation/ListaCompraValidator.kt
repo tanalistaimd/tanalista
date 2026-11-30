@@ -14,22 +14,7 @@ object ListaCompraValidator {
      * @param nome Nome informado pelo usuário.
      * @return Nome normalizado para comparação.
      */
-    fun normalizarNome(nome: String): String =
-        nome
-            .trim()
-            .lowercase()
-            .map { caractere ->
-                when (caractere) {
-                    'á', 'à', 'â', 'ã', 'ä' -> 'a'
-                    'é', 'è', 'ê', 'ë' -> 'e'
-                    'í', 'ì', 'î', 'ï' -> 'i'
-                    'ó', 'ò', 'ô', 'õ', 'ö' -> 'o'
-                    'ú', 'ù', 'û', 'ü' -> 'u'
-                    'ç' -> 'c'
-                    else -> caractere
-                }
-            }.joinToString("")
-            .replace(Regex("\\s+"), " ")
+    fun normalizarNome(nome: String): String = normalizarNomeUnicode(nome)
 
     /**
      * Verifica se o nome informado contém algum conteúdo válido.
@@ -59,3 +44,5 @@ object ListaCompraValidator {
             }
         }
 }
+
+internal expect fun normalizarNomeUnicode(nome: String): String

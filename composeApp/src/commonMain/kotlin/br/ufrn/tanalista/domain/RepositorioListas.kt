@@ -12,6 +12,7 @@ data class DadosListas(
     val listas: List<ListaCompra> = emptyList(),
     val itens: List<ItemLista> = emptyList(),
     val compras: Map<Int, Compra> = emptyMap(),
+    val aviso: String? = null,
 ) {
     fun itensDaLista(listaId: Int): List<ItemLista> = itens.filter { it.listaId == listaId }
 }
