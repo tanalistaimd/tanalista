@@ -49,6 +49,9 @@ jobs:
       - name: Testes do alvo desktop
         run: xvfb-run -a ./gradlew :composeApp:desktopTest --no-daemon
 
+      - name: Testes unitários Android
+        run: ./gradlew :composeApp:testDebugUnitTest --no-daemon
+
       - name: Build do APK de depuração
         run: ./gradlew :composeApp:assembleDebug --no-daemon
 
@@ -62,5 +65,7 @@ jobs:
             composeApp/build/reports/detekt/
             composeApp/build/test-results/desktopTest/
             composeApp/build/reports/tests/desktopTest/
+            composeApp/build/test-results/testDebugUnitTest/
+            composeApp/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
           retention-days: 7
