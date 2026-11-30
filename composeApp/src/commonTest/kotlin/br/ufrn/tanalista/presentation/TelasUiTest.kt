@@ -43,14 +43,16 @@ class TelasUiTest {
     private val lista = ListaCompra(1, "Compras do mês")
 
     @Test
-    fun telaInicialSemListasMostraEstadoVazio() = runComposeUiTest {
+    fun telaInicialSemListasMostraEstadoVazio() =
+        runComposeUiTest {
         setContent { telaListas(listas = emptyList()) }
 
         onNodeWithText("Nenhuma lista criada ainda.").assertIsDisplayed()
     }
 
     @Test
-    fun formularioComNomeVazioBloqueiaCriacao() = runComposeUiTest {
+    fun formularioComNomeVazioBloqueiaCriacao() =
+        runComposeUiTest {
         setContent {
             telaListas(
                 listas = emptyList(),
@@ -63,7 +65,8 @@ class TelasUiTest {
     }
 
     @Test
-    fun formularioPermiteCriarEExibirListaValida() = runComposeUiTest {
+    fun formularioPermiteCriarEExibirListaValida() =
+        runComposeUiTest {
         setContent {
             var nome by remember { mutableStateOf("") }
             var listas by remember { mutableStateOf(emptyList<ListaComProgresso>()) }
@@ -94,7 +97,8 @@ class TelasUiTest {
     }
 
     @Test
-    fun clicarNaListaSolicitaAberturaDaListaCorreta() = runComposeUiTest {
+    fun clicarNaListaSolicitaAberturaDaListaCorreta() =
+        runComposeUiTest {
         var listaAberta: Int? = null
         setContent {
             telaListas(
@@ -108,7 +112,8 @@ class TelasUiTest {
     }
 
     @Test
-    fun estadoDeErroPermiteTentarNovamente() = runComposeUiTest {
+    fun estadoDeErroPermiteTentarNovamente() =
+        runComposeUiTest {
         var tentou = false
         setContent {
             ConteudoPorEstado<String>(
@@ -125,7 +130,8 @@ class TelasUiTest {
     }
 
     @Test
-    fun modoMercadoAtualizaTotalEDesmarcarZeraCarrinho() = runComposeUiTest {
+    fun modoMercadoAtualizaTotalEDesmarcarZeraCarrinho() =
+        runComposeUiTest {
         val repositorio = RepositorioListasEmMemoria()
         runBlocking {
             repositorio.criarLista("Compras do mês")
