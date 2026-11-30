@@ -194,3 +194,10 @@ reabertura em modo avião com Wi-Fi desligado e desmarcação offline persistida
 após outra reabertura. Conectividade restaurada e lista sintética removida ao
 final; nenhuma credencial registrada. Limites e evidências em
 `docs/integracao-api.md`. Revisão humana e merge continuam pendentes.
+
+O APK final com U+0085 foi posteriormente instalado e as seis etapas passaram
+novamente pelo HTTPS público. Durante a repetição, o assistente corrigiu somente
+o roteiro local de automação: a limpeza incompleta do campo concatenava a URL
+nova à anterior e causava erro de conexão. O roteiro agora seleciona todo o texto
+e verifica a URL antes de autenticar. Nenhuma mudança no app foi necessária para
+essa falha de automação.

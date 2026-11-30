@@ -211,8 +211,17 @@ Após incluir também U+0085 na classe de espaços Unicode, análise, testes des
 e build passaram novamente. A tentativa de reinstalar esse APK final foi
 recusada pelo aparelho (`INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed`).
 Na mesma repetição, o HTTPS voltou a responder 302 para autenticação do GitHub,
-e o login não terminou. Portanto, a evidência Android acima corresponde ao APK
-anterior à inclusão de U+0085; a repetição do artefato final continua pendente.
+e o login não terminou. Essa tentativa não validou o artefato final.
+
+**Repetição final concluída:** com a porta pública novamente (health 200/UP),
+o APK final, incluindo U+0085, foi instalado com sucesso no mesmo aparelho.
+Uma falha intermediária de preenchimento da automação deixou a URL duplicada;
+o roteiro passou a selecionar todo o campo antes de substituí-lo e a conferir
+a URL resultante. Não foi necessário alterar o app para esse problema.
+As seis etapas acima passaram novamente no APK final: HTTPS direto,
+cadastro/login, lista/item confirmados no backend, total R$ 12,58, reabertura
+em modo avião e desmarcação offline persistida na segunda reabertura.
+Conectividade restaurada e lista sintética removida ao terminar.
 
 ## Outras issues sem responsável
 
