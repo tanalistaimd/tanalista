@@ -117,6 +117,10 @@ O caminho do Android SDK vai em `local.properties`, que é de cada máquina e n�
 versionado. O Android Studio cria o arquivo no primeiro sync; para criar à mão,
 `sdk.dir=/caminho/para/o/Android/Sdk`.
 
+Para preparar o APK release com uma chave externa e verificar a assinatura,
+consulte [Assinatura Android e entrega por terceiro](docs/release-android.md).
+O APK debug exigido pela issue #47 continua disponível como artefato do CI.
+
 ### API e conta: configurar sem recompilar
 
 1. Abra **API e conta** no topo da aplicação.

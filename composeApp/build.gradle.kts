@@ -81,6 +81,15 @@ tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().config
     }
 }
 
+val releaseSigning =
+    listOf("TANALISTA_KEYSTORE_PATH", "TANALISTA_KEYSTORE_PASSWORD", "TANALISTA_KEY_ALIAS", "TANALISTA_KEY_PASSWORD")
+        .associateWith { providers.environmentVariable(it).orNull }
+val hasReleaseSigning = releaseSigning.values.all { !it.isNullOrBlank() }
+require(hasReleaseSigning || releaseSigning.values.all { it == null }) {
+    "Assinatura incompleta: configure as quatro variaveis TANALISTA_KEYSTORE_PATH, " +
+        "TANALISTA_KEYSTORE_PASSWORD, TANALISTA_KEY_ALIAS e TANALISTA_KEY_PASSWORD."
+}
+
 android {
     namespace = "br.ufrn.tanalista"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -95,8 +104,21 @@ android {
         versionName = "1.0"
     }
 
+    if (hasReleaseSigning) {
+        signingConfigs.create("release") {
+            storeFile = file(requireNotNull(releaseSigning["TANALISTA_KEYSTORE_PATH"]))
+            storePassword = releaseSigning["TANALISTA_KEYSTORE_PASSWORD"]
+            keyAlias = releaseSigning["TANALISTA_KEY_ALIAS"]
+            keyPassword = releaseSigning["TANALISTA_KEY_PASSWORD"]
+            storeType = "JKS"
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -115,6 +137,25 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+}
+
+val checkReleaseSigning =
+    tasks.register("checkReleaseSigning") {
+        doLast {
+            check(hasReleaseSigning) {
+                "Configure as quatro variaveis de assinatura descritas em docs/release-android.md."
+            }
+        }
+    }
+
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    mustRunAfter(checkReleaseSigning)
+}
+
+tasks.register("assembleSignedRelease") {
+    group = "build"
+    description = "Gera o APK release com a chave externa; exige as quatro variaveis de assinatura."
+    dependsOn(checkReleaseSigning, "assembleRelease")
 }
 
 compose.desktop {

@@ -212,3 +212,21 @@ reabertura sem reaparecimento. Escritas foram conferidas na API com a conta
 sintética da execução. Nenhuma mudança no código do app foi necessária; não
 restaram listas de teste, e senha/token permaneceram somente em memória.
 Não houve merge nem fechamento automático de issues.
+
+#### Preparação de assinatura Android
+
+Após o usuário gerar `release.jks` fora do repositório, o assistente preparou
+assinatura opcional por quatro variáveis de ambiente e uma task explícita
+`assembleSignedRelease`, sem incluir chave, alias privado ou senhas no Git.
+O procedimento interativo está em `docs/release-android.md`, incluindo backup,
+verificação com `apksigner`, build sem configuration cache/daemon e a diferença
+entre a chave Android e as chaves JWT do backend. Não foi solicitada senha pelo
+chat nem removido o app debug do aparelho. A issue #47 exige APK debug na release;
+o APK release assinado é preparação adicional, não substituto do teste externo.
+
+O usuário executou o script de build interativamente, sem compartilhar senhas.
+O assistente validou o APK final com `apksigner` (exit code 0, esquema v2,
+um assinante RSA 3072), conferiu pacote/versão e manifesto e registrou somente
+hashes do APK e certificado público em `docs/release-android.md`.
+O release não foi instalado sobre o debug nem publicado; validação de assinatura
+não equivale a teste funcional do APK release.
