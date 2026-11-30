@@ -138,6 +138,42 @@ o modo avião do aparelho nem autorização entre duas contas autenticadas.
 O teste sem token não equivale a desligar a rede: falhas de transporte foram
 verificadas separadamente pela simulação HTTP e pelos testes com MockEngine.
 
+## API local com cadastro e login — 30/11/2026
+
+Repetição da verificação com a API rodando na própria máquina, sem túnel.
+
+**Configuração.** A instância em `:8081` respondia `200` em `/q/health`, mas
+devolvia `503 Autenticação indisponível neste modo` em `/api/v1/auth/cadastro`:
+subiu sem `LOCAL_AUTH_ENABLED=true`. Para não interromper aquela instância,
+uma segunda foi iniciada em `:8082` com `AUTH_ENABLED=true`,
+`LOCAL_AUTH_ENABLED=true`, `DEV_IDENTITY_ENABLED=false`, `QUARKUS_HTTP_PORT=8082`
+e `QUARKUS_GRPC_SERVER_PORT=9002` (a `:9000` já estava ocupada pela primeira).
+O par RSA de 3072 bits exigido pelo modo local foi gerado fora do repositório,
+em `~/.config/tanalista/{private,public}.pem`; nenhum conteúdo de chave é
+versionado ou registrado aqui.
+
+`AUTH_ENABLED=true` com `DEV_IDENTITY_ENABLED=true` impede a subida
+(`AUTH_ENABLED exige DEV_IDENTITY_ENABLED=false`), e o `.env` de exemplo do
+backend liga a identidade fixa. Quem for testar login precisa conferir esse par
+antes de abrir a API.
+
+**Contrato conferido por HTTP direto** (conta sintética, sem reaproveitar conta
+existente): cadastro `201`; e-mail repetido `409`; senha curta `422`; listas sem
+Bearer `401`; login `200`; `/auth/me` `200` com o mesmo `id` do cadastro; lista
+`201`; nome normalizado repetido `409`; item `201`; item normalizado repetido
+`409`; renomeação `200`; paginação `total: 1`, `size: 10`; segundo usuário
+recebe `404` na lista do primeiro e `0` listas; remoção de item e de lista
+`204`; consulta após remoção `404`.
+
+**Cliente do aplicativo contra a mesma API.** `ApiRealTest` rodou com
+`TANALISTA_LIVE_API_URL=http://127.0.0.1:8082`, sem mocks: 1 teste, 0 falhas,
+1,5 s, cobrindo autenticação, CRUD, conflito normalizado, cache SQLite e
+reabertura. A suíte desktop completa seguiu com 79 testes e 0 falhas.
+
+Isso valida o contrato e o cliente no desktop. **Continua pendente** o mesmo
+roteiro no aparelho Android — cadastro pela interface, Modo Mercado, modo avião
+e reabertura — porque o aparelho estava desconectado no momento da verificação.
+
 ## Outras issues sem responsável
 
 | Issue | Contribuição deste incremento | O que ainda falta |
