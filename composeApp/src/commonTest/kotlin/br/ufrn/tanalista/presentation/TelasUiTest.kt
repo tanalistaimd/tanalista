@@ -1,7 +1,7 @@
 package br.ufrn.tanalista.presentation
 
 import androidx.compose.material3.Text
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -10,13 +10,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import br.ufrn.tanalista.App
 import br.ufrn.tanalista.data.RepositorioListasEmMemoria
 import br.ufrn.tanalista.domain.DadosItem
@@ -83,20 +80,7 @@ class TelasUiTest {
     @Test
     fun clicarNaListaAbreOsDetalhesDaListaCorreta() =
         runComposeUiTest {
-            // Evita que o encerramento do cenário desktop force o NavController
-            // a destruir uma entrada de navegação ainda em INITIALIZED.
-            val donoCicloDeVida =
-                object : LifecycleOwner {
-                    override val lifecycle =
-                        LifecycleRegistry.createUnsafe(this).apply {
-                            currentState = Lifecycle.State.RESUMED
-                        }
-                }
-            setContent {
-                CompositionLocalProvider(LocalLifecycleOwner provides donoCicloDeVida) {
-                    App()
-                }
-            }
+            setContent { App() }
 
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()
@@ -113,9 +97,9 @@ class TelasUiTest {
                 onAllNodesWithText("Lista Trabalho").fetchSemanticsNodes().isNotEmpty()
             }
 
-            // O clique percorre o NavHost. Conferimos a tela que abriu,
-            // não apenas o ID que um callback recebeu.
-            onNodeWithText("Lista Trabalho").performClick()
+            // A ação semântica executa o clique na thread da interface, exigida pela navegação.
+            // O teste segue pelo NavHost real e verifica o destino exibido.
+            onNodeWithText("Lista Trabalho").performSemanticsAction(SemanticsActions.OnClick)
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nenhum item adicionado ainda.").fetchSemanticsNodes().isNotEmpty()
             }
@@ -124,11 +108,11 @@ class TelasUiTest {
             onNodeWithText("Lista Casa").assertDoesNotExist()
             onNodeWithText("Nova lista").assertDoesNotExist()
 
-            // Avança as transições do NavHost antes de navegar e encerrar o teste.
-            // Sem isso, o ambiente desktop pode destruir uma entrada ainda INITIALIZED.
+            // Conclui a transição antes de retornar pelo NavHost.
             mainClock.advanceTimeBy(2_000)
             waitForIdle()
-            onNodeWithContentDescription("Voltar para as listas").performClick()
+            onNodeWithContentDescription("Voltar para as listas")
+                .performSemanticsAction(SemanticsActions.OnClick)
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()
             }
