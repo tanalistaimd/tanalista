@@ -60,5 +60,7 @@ jobs:
           path: |
             composeApp/build/reports/ktlint/
             composeApp/build/reports/detekt/
+            composeApp/build/test-results/desktopTest/
+            composeApp/build/reports/tests/desktopTest/
           if-no-files-found: ignore
           retention-days: 7
