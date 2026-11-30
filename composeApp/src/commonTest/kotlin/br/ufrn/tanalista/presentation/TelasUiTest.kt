@@ -45,124 +45,124 @@ class TelasUiTest {
     @Test
     fun telaInicialSemListasMostraEstadoVazio() =
         runComposeUiTest {
-        setContent { telaListas(listas = emptyList()) }
+            setContent { telaListas(listas = emptyList()) }
 
-        onNodeWithText("Nenhuma lista criada ainda.").assertIsDisplayed()
-    }
+            onNodeWithText("Nenhuma lista criada ainda.").assertIsDisplayed()
+        }
 
     @Test
     fun formularioComNomeVazioBloqueiaCriacao() =
         runComposeUiTest {
-        setContent {
-            telaListas(
-                listas = emptyList(),
-                erro = "O nome da lista é obrigatório.",
-            )
-        }
+            setContent {
+                telaListas(
+                    listas = emptyList(),
+                    erro = "O nome da lista é obrigatório.",
+                )
+            }
 
-        onNodeWithText("O nome da lista é obrigatório.").assertIsDisplayed()
-        onNodeWithText("Criar lista").assertIsNotEnabled()
-    }
+            onNodeWithText("O nome da lista é obrigatório.").assertIsDisplayed()
+            onNodeWithText("Criar lista").assertIsNotEnabled()
+        }
 
     @Test
     fun formularioPermiteCriarEExibirListaValida() =
         runComposeUiTest {
-        setContent {
-            var nome by remember { mutableStateOf("") }
-            var listas by remember { mutableStateOf(emptyList<ListaComProgresso>()) }
+            setContent {
+                var nome by remember { mutableStateOf("") }
+                var listas by remember { mutableStateOf(emptyList<ListaComProgresso>()) }
 
-            // A tela recebe dados e callbacks; o estado controlado permite
-            // testar a digitação e a resposta visual sem depender do banco.
-            ListaFormScreen(
-                listas = listas,
-                nome = nome,
-                erro = null,
-                mensagemSucesso = null,
-                onNomeChange = { nome = it },
-                onCriar = {
-                    if (nome.isNotBlank()) {
-                        listas = listOf(ListaComProgresso(ListaCompra(1, nome), ProgressoCompra(0, 0)))
-                        nome = ""
-                    }
-                },
-                onAbrirLista = {},
-                onEditarLista = {},
-                onExcluirLista = {},
-            )
+                // A tela recebe dados e callbacks; o estado controlado permite
+                // testar a digitação e a resposta visual sem depender do banco.
+                ListaFormScreen(
+                    listas = listas,
+                    nome = nome,
+                    erro = null,
+                    mensagemSucesso = null,
+                    onNomeChange = { nome = it },
+                    onCriar = {
+                        if (nome.isNotBlank()) {
+                            listas = listOf(ListaComProgresso(ListaCompra(1, nome), ProgressoCompra(0, 0)))
+                            nome = ""
+                        }
+                    },
+                    onAbrirLista = {},
+                    onEditarLista = {},
+                    onExcluirLista = {},
+                )
+            }
+
+            onNode(hasSetTextAction()).performTextInput("Compras do mês")
+            onNodeWithText("Criar lista").performClick()
+            onNodeWithText("Compras do mês").assertIsDisplayed()
         }
-
-        onNode(hasSetTextAction()).performTextInput("Compras do mês")
-        onNodeWithText("Criar lista").performClick()
-        onNodeWithText("Compras do mês").assertIsDisplayed()
-    }
 
     @Test
     fun clicarNaListaSolicitaAberturaDaListaCorreta() =
         runComposeUiTest {
-        var listaAberta: Int? = null
-        setContent {
-            telaListas(
-                listas = listOf(ListaComProgresso(lista, ProgressoCompra(0, 0))),
-                onAbrirLista = { listaAberta = it.id },
-            )
-        }
+            var listaAberta: Int? = null
+            setContent {
+                telaListas(
+                    listas = listOf(ListaComProgresso(lista, ProgressoCompra(0, 0))),
+                    onAbrirLista = { listaAberta = it.id },
+                )
+            }
 
-        onNodeWithText("Compras do mês").performClick()
-        runOnIdle { assertEquals(1, listaAberta) }
-    }
+            onNodeWithText("Compras do mês").performClick()
+            runOnIdle { assertEquals(1, listaAberta) }
+        }
 
     @Test
     fun estadoDeErroPermiteTentarNovamente() =
         runComposeUiTest {
-        var tentou = false
-        setContent {
-            ConteudoPorEstado<String>(
-                estado = EstadoTela.Erro("Não foi possível carregar os dados."),
-                onTentarDeNovo = { tentou = true },
-            ) { conteudo ->
-                Text(conteudo)
+            var tentou = false
+            setContent {
+                ConteudoPorEstado<String>(
+                    estado = EstadoTela.Erro("Não foi possível carregar os dados."),
+                    onTentarDeNovo = { tentou = true },
+                ) { conteudo ->
+                    Text(conteudo)
+                }
             }
-        }
 
-        onNodeWithText("Não foi possível carregar os dados.").assertIsDisplayed()
-        onNodeWithText("Tentar de novo").performClick()
-        runOnIdle { assertTrue(tentou) }
-    }
+            onNodeWithText("Não foi possível carregar os dados.").assertIsDisplayed()
+            onNodeWithText("Tentar de novo").performClick()
+            runOnIdle { assertTrue(tentou) }
+        }
 
     @Test
     fun modoMercadoAtualizaTotalEDesmarcarZeraCarrinho() =
         runComposeUiTest {
-        val repositorio = RepositorioListasEmMemoria()
-        runBlocking {
-            repositorio.criarLista("Compras do mês")
-            repositorio.adicionarItem(1, DadosItem(nome = "Arroz"))
-        }
-        val viewModel = MercadoViewModel(listaId = 1, repositorio = repositorio)
-        setContent { MercadoDestino(viewModel = viewModel, onVoltar = {}) }
+            val repositorio = RepositorioListasEmMemoria()
+            runBlocking {
+                repositorio.criarLista("Compras do mês")
+                repositorio.adicionarItem(1, DadosItem(nome = "Arroz"))
+            }
+            val viewModel = MercadoViewModel(listaId = 1, repositorio = repositorio)
+            setContent { MercadoDestino(viewModel = viewModel, onVoltar = {}) }
 
-        // O estado é publicado por StateFlow. Esperar a tela evita fazer a
-        // verificação enquanto o ViewModel ainda carrega os dados iniciais.
-        waitUntil(10_000) {
-            onAllNodesWithText("Total do carrinho · R$ 0,00").fetchSemanticsNodes().isNotEmpty()
-        }
-        onNodeWithContentDescription("Marcar como comprado · Arroz").performClick()
+            // O estado é publicado por StateFlow. Esperar a tela evita fazer a
+            // verificação enquanto o ViewModel ainda carrega os dados iniciais.
+            waitUntil(10_000) {
+                onAllNodesWithText("Total do carrinho · R$ 0,00").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithContentDescription("Marcar como comprado · Arroz").performClick()
 
-        val campos = onAllNodes(hasSetTextAction())
-        campos[0].performTextInput("7,50")
-        campos[1].performTextReplacement("2")
-        onNodeWithText("Marcar comprado").performClick()
+            val campos = onAllNodes(hasSetTextAction())
+            campos[0].performTextInput("7,50")
+            campos[1].performTextReplacement("2")
+            onNodeWithText("Marcar comprado").performClick()
 
-        waitUntil(10_000) {
-            onAllNodesWithText("Total do carrinho · R$ 15,00").fetchSemanticsNodes().isNotEmpty()
-        }
-        onNodeWithText("Total do carrinho · R$ 15,00").assertIsDisplayed()
+            waitUntil(10_000) {
+                onAllNodesWithText("Total do carrinho · R$ 15,00").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("Total do carrinho · R$ 15,00").assertIsDisplayed()
 
-        onNodeWithText("Desmarcar compra").performClick()
-        waitUntil(10_000) {
-            onAllNodesWithText("Total do carrinho · R$ 0,00").fetchSemanticsNodes().isNotEmpty()
+            onNodeWithText("Desmarcar compra").performClick()
+            waitUntil(10_000) {
+                onAllNodesWithText("Total do carrinho · R$ 0,00").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("Total do carrinho · R$ 0,00").assertIsDisplayed()
         }
-        onNodeWithText("Total do carrinho · R$ 0,00").assertIsDisplayed()
-    }
 
     @Composable
     private fun telaListas(
