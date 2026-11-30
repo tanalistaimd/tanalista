@@ -8,6 +8,11 @@ import kotlin.test.assertTrue
 
 class ListaCompraValidatorTest {
     @Test
+    fun `normaliza caracteres decompostos e espacos Unicode como o servidor`() {
+        assertEquals("cafe do mes", ListaCompraValidator.normalizarNome(" CAFe\u0301\u00a0DO  MÊS "))
+    }
+
+    @Test
     fun `deve normalizar nome removendo acentos maiusculas e espacos extras`() {
         val resultado =
             ListaCompraValidator.normalizarNome(

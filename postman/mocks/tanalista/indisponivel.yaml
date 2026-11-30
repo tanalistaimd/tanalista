@@ -1,0 +1,10 @@
+version: 1
+name: tanalista-indisponivel
+slug: tanalista-indisponivel
+protocol: http
+port: 4902
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true
