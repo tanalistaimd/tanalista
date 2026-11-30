@@ -106,8 +106,9 @@ class TelasUiTest {
             onNodeWithText("Lista Casa").assertDoesNotExist()
             onNodeWithText("Nova lista").assertDoesNotExist()
 
-            // Conclui a navegação antes de encerrar o ambiente de testes desktop.
-            // Isso permite que o NavHost finalize o ciclo de vida do destino de detalhes.
+            // Avança as transições do NavHost antes de navegar e encerrar o teste.
+            // Sem isso, o ambiente desktop pode destruir uma entrada ainda INITIALIZED.
+            mainClock.advanceTimeBy(2_000)
             waitForIdle()
             onNodeWithContentDescription("Voltar para as listas").performClick()
             waitUntil(timeoutMillis = 10_000) {
@@ -115,6 +116,7 @@ class TelasUiTest {
             }
             onNodeWithText("Lista Casa").assertIsDisplayed()
             onNodeWithText("Lista Trabalho").assertIsDisplayed()
+            mainClock.advanceTimeBy(2_000)
             waitForIdle()
         }
 
