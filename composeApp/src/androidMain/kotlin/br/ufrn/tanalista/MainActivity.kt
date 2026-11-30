@@ -10,13 +10,15 @@ import br.ufrn.tanalista.data.local.ArmazenamentoSqlDelight
 import br.ufrn.tanalista.data.local.BancoLocal
 import br.ufrn.tanalista.presentation.navigation.ExternalUriHandler
 
+private const val URL_API_ANDROID = "https://opulent-space-lamp-jj599jg5qwpgf5q6q-8081.app.github.dev"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val driver = AndroidSqliteDriver(BancoLocal.Schema, applicationContext, "tanalista.db")
         val armazenamento = ArmazenamentoSqlDelight(BancoLocal(driver))
-        setContent { App(armazenamento) }
+        setContent { App(armazenamento, urlApiFixa = URL_API_ANDROID) }
     }
 
     override fun onNewIntent(intent: Intent) {

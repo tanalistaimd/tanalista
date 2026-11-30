@@ -145,10 +145,18 @@ O roteiro e o formulário de evidência do teste externo estão em
 pessoa **de fora do grupo** conseguir usar o app em menos de 15 minutos,
 contados desde o acesso ao README/download. Ainda falta essa execução externa.
 
-### API e conta: configurar sem recompilar
+### API e conta
 
-1. Abra **API e conta** no topo da aplicação.
-2. Informe a origem da API, por exemplo `https://SEU-CODESPACE-8081.app.github.dev`.
+O APK Android de demonstração já usa a origem fixa
+`https://opulent-space-lamp-jj599jg5qwpgf5q6q-8081.app.github.dev`.
+Na primeira instalação abre o cadastro/login, com a URL visível e não editável.
+Não há conta, senha ou token embutido. O Codespace precisa estar rodando, com a
+porta pública e autenticação da aplicação habilitada. Alterar o endpoint desse
+APK exige recompilar; não é um endereço de produção estável.
+
+1. No Android, entre ou crie sua conta na tela inicial; depois, **API e conta**
+   continua disponível no topo.
+2. No desktop, informe a origem da API, por exemplo `https://SEU-CODESPACE-8081.app.github.dev`.
    O app acrescenta `/api/v1`; aceita também a origem terminada nesse prefixo.
 3. Informe e-mail e senha e escolha **Entrar** ou **Criar conta e entrar**.
    No cadastro, a API exige senha de 12 a 128 caracteres.

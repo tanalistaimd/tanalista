@@ -47,19 +47,25 @@ import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 
 @Composable
-fun App(armazenamento: ArmazenamentoLocal) {
+fun App(
+    armazenamento: ArmazenamentoLocal,
+    urlApiFixa: String? = null,
+) {
     val cliente = remember { criarCliente() }
-    AplicacaoComCliente(armazenamento, cliente)
+    AplicacaoComCliente(armazenamento, cliente, urlApiFixa)
 }
 
 @Composable
 internal fun AplicacaoComCliente(
     armazenamento: ArmazenamentoLocal,
     cliente: HttpClient,
+    urlApiFixa: String? = null,
 ) {
-    val conexao = remember { ConexaoAplicacao(armazenamento, cliente) }
+    val conexao = remember { ConexaoAplicacao(armazenamento, cliente, urlApiFixa) }
     val estado by conexao.estado.collectAsStateWithLifecycle()
-    var configurando by remember(estado.revisao) { mutableStateOf(false) }
+    var configurando by remember(estado.revisao) {
+        mutableStateOf(urlApiFixa != null && estado.conta.url.isNotBlank() && estado.conta.usuarioId.isBlank())
+    }
     DisposableEffect(conexao) {
         onDispose {
             conexao.viewModelScope.cancel()
@@ -70,7 +76,13 @@ internal fun AplicacaoComCliente(
         Scaffold { espacoSistema ->
             Column(Modifier.padding(espacoSistema)) {
                 if (configurando) {
-                    ConexaoScreen(estado, conexao::entrar, conexao::usarLocal, { configurando = false })
+                    ConexaoScreen(
+                        estado,
+                        conexao::entrar,
+                        conexao::usarLocal,
+                        { configurando = false },
+                        urlApiFixa,
+                    )
                 } else {
                     key(estado.revisao, estado.conta) {
                         val repositorio = remember { conexao.repositorio() }

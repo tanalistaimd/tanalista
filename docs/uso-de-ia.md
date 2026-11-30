@@ -251,3 +251,14 @@ com formulário ainda não preenchido para o teste externo. Não foram inventado
 tempos, aprovação ou experiência de terceiros. A assinatura foi mantida sem
 segredos no Git; builds com credenciais exigem configuration cache desativado.
 Nenhuma release foi publicada e nenhuma issue foi fechada por esse trabalho.
+
+#### Endpoint fixo no APK de demonstração
+
+Por solicitação do usuário, o entrypoint Android passou a fornecer explicitamente
+o endpoint HTTPS do Codespace a `App`. O APK inicia em cadastro/login quando não
+há conta selecionada, mostra URL somente leitura e força essa origem também na
+autenticação (não apenas na tela). Desktop e testes sem o parâmetro mantêm URL
+editável. O modo local segue disponível e sua escolha é preservada ao reabrir.
+Contas de outro servidor não são associadas à nova origem; os caches não são
+apagados. Nenhuma credencial foi embutida. Foram adicionados testes do endpoint
+efetivo, da escolha local e da primeira abertura com URL não editável.

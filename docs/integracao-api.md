@@ -1,5 +1,13 @@
 # Integração mobile/API e configuração de ambiente
 
+**APK Android de demonstração atualizado:** o endpoint
+`https://opulent-space-lamp-jj599jg5qwpgf5q6q-8081.app.github.dev`
+agora é fixo, visível e somente leitura. A primeira instalação abre cadastro/login;
+não precisa digitar a URL. Nenhuma credencial é embutida. O modo local continua
+disponível, e o desktop mantém a URL editável. As instruções de túneis abaixo
+descrevem o teste anterior e o desktop; trocar a URL no APK fixo exige recompilar.
+O teste externo deve usar o novo APK, não o artefato anterior sem endpoint fixo.
+
 Base do app: `feat/migrar-telas-viewmodel`, PR #55 (integrado em develop).
 Base da API: **main `1b6ecdfa`**, PR #87. Não foi alterado o checkout do backend.
 

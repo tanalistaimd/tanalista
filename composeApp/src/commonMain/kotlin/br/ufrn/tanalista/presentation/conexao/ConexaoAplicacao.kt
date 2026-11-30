@@ -51,18 +51,25 @@ internal data class EstadoConexao(
 internal class ConexaoAplicacao(
     private val armazenamento: ArmazenamentoLocal,
     private val cliente: HttpClient,
+    urlApiFixa: String? = null,
 ) : ViewModel() {
-    private val mutavel = MutableStateFlow(EstadoConexao())
+    private val origemFixa = urlApiFixa?.let(::normalizarUrl)
+    private val mutavel = MutableStateFlow(EstadoConexao(conta = ContaSalva(url = origemFixa.orEmpty())))
     val estado = mutavel.asStateFlow()
     private var token: String? = null
 
     init {
         try {
             armazenamento.ler(CHAVE_CONEXAO)?.let {
-                mutavel.value = EstadoConexao(conta = jsonApi.decodeFromString<ContaSalva>(it))
+                val conta = jsonApi.decodeFromString<ContaSalva>(it)
+                // Não associa uma identidade/cache de outro servidor à origem fixa.
+                if (origemFixa == null || conta.url.isBlank() || conta.url == origemFixa) {
+                    mutavel.value = EstadoConexao(conta = conta)
+                }
             }
         } catch (_: Exception) {
-            mutavel.value = EstadoConexao(mensagem = "Não foi possível ler a configuração salva.")
+            mutavel.value =
+                mutavel.value.copy(mensagem = "Não foi possível ler a configuração salva.")
         }
     }
 
@@ -93,7 +100,7 @@ internal class ConexaoAplicacao(
             try {
                 val resultado =
                     withContext(Dispatchers.Default) {
-                        autenticar(normalizarUrl(url), email, senha, cadastrar)
+                        autenticar(origemFixa ?: normalizarUrl(url), email, senha, cadastrar)
                     }
                 selecionar(resultado.first, resultado.second)
             } catch (cancelada: CancellationException) {

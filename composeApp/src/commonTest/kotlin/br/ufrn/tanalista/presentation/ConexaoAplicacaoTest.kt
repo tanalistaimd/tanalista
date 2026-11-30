@@ -3,7 +3,9 @@ package br.ufrn.tanalista.presentation
 import androidx.lifecycle.viewModelScope
 import br.ufrn.tanalista.data.MemoriaLocal
 import br.ufrn.tanalista.data.remoto.criarCliente
+import br.ufrn.tanalista.data.remoto.jsonApi
 import br.ufrn.tanalista.presentation.conexao.ConexaoAplicacao
+import br.ufrn.tanalista.presentation.conexao.ContaSalva
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.encodeToString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,6 +28,68 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConexaoAplicacaoTest {
+    @Test
+    fun `origem fixa prevalece no login sem enviar credenciais para outra URL`() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            val hosts = mutableListOf<String>()
+            val cliente =
+                criarCliente(
+                    MockEngine { pedido ->
+                        hosts.add(pedido.url.host)
+                        val corpo =
+                            if (pedido.url.encodedPath.endsWith("/login")) {
+                                """{"access_token":"token-sintetico","token_type":"Bearer","expires_in":1800}"""
+                            } else {
+                                """{"id":"usuario-fixo","email":"teste@example.org"}"""
+                            }
+                        respond(corpo, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                )
+            val conexao = ConexaoAplicacao(MemoriaLocal(), cliente, "https://fixa.test")
+            try {
+                assertEquals("https://fixa.test", conexao.estado.value.conta.url)
+                conexao.entrar("https://outra.test", "teste@example.org", "senha-sintetica")
+                val estado = conexao.estado.first { !it.ocupada }
+                assertNull(estado.mensagem)
+                assertEquals("https://fixa.test", estado.conta.url)
+                assertEquals(listOf("fixa.test", "fixa.test"), hosts)
+            } finally {
+                conexao.viewModelScope.cancel()
+                cliente.close()
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
+    fun `origem fixa nao migra conta anterior e preserva escolha pelo modo local`() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            val disco = MemoriaLocal()
+            disco.salvar(
+                "conexao-v1",
+                jsonApi.encodeToString(ContaSalva("https://anterior.test", "privado", "anterior@example.org")),
+            )
+            val anterior = disco.valores.toMap()
+            val cliente = criarCliente(MockEngine { error("Nao deveria acessar a rede") })
+            val conexao = ConexaoAplicacao(disco, cliente, "https://fixa.test")
+            try {
+                assertEquals(ContaSalva("https://fixa.test"), conexao.estado.value.conta)
+                assertEquals(anterior, disco.valores)
+                conexao.usarLocal()
+                val reaberta = ConexaoAplicacao(disco, cliente, "https://fixa.test")
+                try {
+                    assertEquals(ContaSalva(), reaberta.estado.value.conta)
+                } finally {
+                    reaberta.viewModelScope.cancel()
+                }
+            } finally {
+                conexao.viewModelScope.cancel()
+                cliente.close()
+                Dispatchers.resetMain()
+            }
+        }
+
     @Test
     fun `cadastro login e perfil selecionam cache sem persistir senha ou token`() =
         runTest {

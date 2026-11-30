@@ -71,8 +71,9 @@ O CI aprovado, por si só, não representa entrega na branch principal.
 | `FluxosInterfaceTest` | 6 | Configuração de API/conta, navegação e Mercado com cache |
 | `SessaoInterfaceTest` | 1 | Login troca o repositório e envia Bearer |
 | `FalhasInterfaceTest` | 3 | Mensagens distintas de conexão, resposta inválida e servidor indisponível; recuperação por Tentar de novo |
+| `ApiFixaInterfaceTest` | 1 | Primeira abertura com login e URL somente leitura, sem perder modo local |
 
-Total: **16 testes de interface Compose desktop**. As falhas de interface usam
+Total: **17 testes de interface Compose desktop**. As falhas de interface usam
 dublês de domínio; `ContratoRemotoTest` verifica a tradução das falhas HTTP/JSON
 com Ktor MockEngine. Isso não simula uma falha real do Codespace no aparelho.
 

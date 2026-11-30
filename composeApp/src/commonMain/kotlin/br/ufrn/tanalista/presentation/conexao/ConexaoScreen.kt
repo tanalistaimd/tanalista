@@ -29,8 +29,9 @@ internal fun ConexaoScreen(
     onEntrar: (String, String, String, Boolean) -> Unit,
     onLocal: () -> Unit,
     onVoltar: () -> Unit,
+    urlApiFixa: String? = null,
 ) {
-    var url by remember(estado.conta.url) { mutableStateOf(estado.conta.url) }
+    var url by remember(estado.conta.url, urlApiFixa) { mutableStateOf(urlApiFixa ?: estado.conta.url) }
     var email by remember(estado.conta.email) { mutableStateOf(estado.conta.email) }
     // Não usa rememberSaveable: senha não deve ir ao estado salvo da Activity.
     var senha by remember { mutableStateOf("") }
@@ -39,7 +40,13 @@ internal fun ConexaoScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("API e conta")
-        Text("Informe a origem HTTPS da API. A configuração fica salva neste aparelho; a senha e o token não.")
+        Text(
+            if (urlApiFixa == null) {
+                "Informe a origem HTTPS da API. A configuração fica salva neste aparelho; a senha e o token não."
+            } else {
+                "API já configurada neste APK. Entre ou crie sua conta; a senha e o token não ficam salvos."
+            },
+        )
         OutlinedTextField(
             value = url,
             onValueChange = { url = it },
@@ -47,6 +54,7 @@ internal fun ConexaoScreen(
             placeholder = { Text("https://seu-codespace-8081.app.github.dev") },
             singleLine = true,
             enabled = !estado.ocupada,
+            readOnly = urlApiFixa != null,
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         )

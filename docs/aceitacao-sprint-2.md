@@ -9,7 +9,7 @@ Não declara aprovação humana nem integração em `main`.
 | --- | --- | --- |
 | #43 | Ktor, DTOs e tradução em `ClienteApi`; CRUD em `ContratoRemotoTest` e `ApiRealTest`; erro/nova tentativa em `FalhasDeRedeViewModelTest` e `FalhasInterfaceTest`; CRUD completo no Samsung registrado em `integracao-api.md` | Revisão do contrato por não guardião, aprovação e integração |
 | #44 | `RepositorioPersistenteTest`: reabertura, isolamento, erro de disco, snapshot intacto em HTML/500; `PersistenciaSqliteTest`: arquivo real; modo avião no Samsung registrado em `integracao-api.md` | Aprovação e integração |
-| #46 | Seis cenários de `TelasUiTest` preservados do PR #57, seis de `FluxosInterfaceTest`, um de `SessaoInterfaceTest` e três de `FalhasInterfaceTest`; execução desktop com Xvfb no CI | CI do incremento combinado verde e entrega na branch principal |
+| #46 | Seis cenários de `TelasUiTest` preservados do PR #57, seis de `FluxosInterfaceTest`, um de `SessaoInterfaceTest`, três de `FalhasInterfaceTest` e um de `ApiFixaInterfaceTest`; execução desktop com Xvfb no CI | CI do incremento combinado verde e entrega na branch principal |
 | #47 | `arquitetura.md`, README, roteiro online/offline, APK debug no CI; assinatura opcional e verificação em `release-android.md` | Release com APK debug e pessoa externa rodando em menos de 15 minutos |
 
 Os testes de ViewModel deste incremento verificam lacunas da integração; não
@@ -23,9 +23,10 @@ Comandos executados pelo wrapper:
 .\gradlew.bat ktlintCheck detekt :composeApp:desktopTest :composeApp:testDebugUnitTest :composeApp:assembleDebug
 ```
 
-Resultado: build bem-sucedido; desktop com **92 casos, 0 falhas e 2 ignorados**
-(os opt-in live/simulação), Android unitário com **73 casos e 0 falhas**.
-Os 16 testes Compose estão incluídos nos casos desktop; não somar as duas
+Após fixar o endpoint Android: build bem-sucedido; desktop com **95 casos,
+0 falhas e 2 ignorados** (os opt-in live/simulação), Android unitário com
+**75 casos e 0 falhas**.
+Os 17 testes Compose estão incluídos nos casos desktop; não somar as duas
 suítes como se não compartilhassem testes de `commonTest`.
 Esse resultado local não equivale ao check remoto ou à entrega em `main`.
 
