@@ -143,7 +143,8 @@ JDK, Gradle nem Android SDK:
 O roteiro e o formulário de evidência do teste externo estão em
 [Aceitação da Sprint 2](docs/aceitacao-sprint-2.md). A meta da issue #47 é uma
 pessoa **de fora do grupo** conseguir usar o app em menos de 15 minutos,
-contados desde o acesso ao README/download. Ainda falta essa execução externa.
+contados desde o acesso ao README/download. Há feedback externo de uso com
+dificuldades iniciais; tempo e demais dados de comprovação ainda não foram informados.
 
 ### API e conta
 

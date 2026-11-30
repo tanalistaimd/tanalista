@@ -262,3 +262,17 @@ editável. O modo local segue disponível e sua escolha é preservada ao reabrir
 Contas de outro servidor não são associadas à nova origem; os caches não são
 apagados. Nenhuma credencial foi embutida. Foram adicionados testes do endpoint
 efetivo, da escolha local e da primeira abertura com URL não editável.
+
+#### Integração autorizada e preparação da entrega em main
+
+Após confirmação do usuário e aprovação substantiva de Ivis, o assistente
+integrou o PR #58 em `develop` sem bypass de proteção. O feedback externo de
+usabilidade foi registrado separadamente, sem inventar tempo ou dados do aparelho.
+
+O PR #59 prepara a entrega em `main`. A divergência de histórico entre as branches
+produziu conflitos add/add e tentou reintroduzir código da Sprint 1 já migrado
+para `domain`/`presentation`. A resolução preserva o código revisado de `develop`,
+os testes atuais e os documentos exclusivos de `main`: retrospectiva 01 e
+prática XP no acordo de processo. Não é autorização para ignorar a aprovação
+obrigatória de `main`. Publicação e fechamento das issues dependem dos critérios
+reais; a meta externa de 15 minutos ainda não foi comprovada.
