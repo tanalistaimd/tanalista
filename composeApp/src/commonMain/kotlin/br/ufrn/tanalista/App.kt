@@ -1,16 +1,35 @@
 package br.ufrn.tanalista
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import br.ufrn.tanalista.data.local.ArmazenamentoLocal
+import br.ufrn.tanalista.data.remoto.criarCliente
+import br.ufrn.tanalista.presentation.conexao.ConexaoAplicacao
+import br.ufrn.tanalista.presentation.conexao.ConexaoScreen
 import br.ufrn.tanalista.presentation.item.ListaDetalheDestino
 import br.ufrn.tanalista.presentation.lista.ListasDestino
 import br.ufrn.tanalista.presentation.mercado.MercadoDestino
@@ -20,17 +39,70 @@ import br.ufrn.tanalista.presentation.navigation.ListaDetalheRota
 import br.ufrn.tanalista.presentation.navigation.ListasRota
 import br.ufrn.tanalista.presentation.navigation.MercadoRota
 import br.ufrn.tanalista.presentation.tema.TaNaListaTema
-import org.koin.compose.KoinApplication
+import io.ktor.client.HttpClient
+import kotlinx.coroutines.cancel
+import org.koin.compose.KoinContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import org.koin.dsl.koinConfiguration
+import org.koin.dsl.koinApplication
 
 @Composable
-fun App() {
-    KoinApplication(configuration = koinConfiguration { modules(moduloTaNaLista) }) {
-        TaNaListaTema {
-            Scaffold { espacoSistema ->
-                NavegacaoApp(Modifier.padding(espacoSistema))
+fun App(armazenamento: ArmazenamentoLocal) {
+    val cliente = remember { criarCliente() }
+    AplicacaoComCliente(armazenamento, cliente)
+}
+
+@Composable
+internal fun AplicacaoComCliente(
+    armazenamento: ArmazenamentoLocal,
+    cliente: HttpClient,
+) {
+    val conexao = remember { ConexaoAplicacao(armazenamento, cliente) }
+    val estado by conexao.estado.collectAsStateWithLifecycle()
+    var configurando by remember(estado.revisao) { mutableStateOf(false) }
+    DisposableEffect(conexao) {
+        onDispose {
+            conexao.viewModelScope.cancel()
+            cliente.close()
+        }
+    }
+    TaNaListaTema {
+        Scaffold { espacoSistema ->
+            Column(Modifier.padding(espacoSistema)) {
+                if (configurando) {
+                    ConexaoScreen(estado, conexao::entrar, conexao::usarLocal, { configurando = false })
+                } else {
+                    key(estado.revisao, estado.conta) {
+                        val repositorio = remember { conexao.repositorio() }
+                        val koin =
+                            remember {
+                                koinApplication {
+                                    modules(moduloComRepositorio { repositorio })
+                                }.koin
+                            }
+                        val owner =
+                            remember {
+                                object : ViewModelStoreOwner {
+                                    override val viewModelStore = ViewModelStore()
+                                }
+                            }
+                        DisposableEffect(koin, owner) {
+                            onDispose {
+                                owner.viewModelStore.clear()
+                                koin.close()
+                            }
+                        }
+                        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                            KoinContext(koin) {
+                                Row {
+                                    TextButton(onClick = { configurando = true }) { Text("API e conta") }
+                                    Text(if (estado.conta.url.isEmpty()) "Modo local" else estado.conta.email)
+                                }
+                                NavegacaoApp()
+                            }
+                        }
+                    }
+                }
             }
         }
     }

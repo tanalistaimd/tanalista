@@ -19,39 +19,42 @@ internal fun ListasDestino(
     onAbrirMercado: (ListaCompra) -> Unit,
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    ConteudoPorEstado(estado, onTentarDeNovo = viewModel::tentarDeNovo) { conteudo ->
-        ListaFormScreen(
-            listas = conteudo.listas,
-            nome = conteudo.nome,
-            erro = conteudo.erroCriacao,
-            mensagemSucesso = conteudo.mensagemSucesso,
-            onNomeChange = viewModel::alterarNome,
-            onCriar = viewModel::criarLista,
-            onAbrirLista = onAbrirLista,
-            onEditarLista = viewModel::iniciarEdicao,
-            onExcluirLista = viewModel::solicitarExclusao,
-            onAbrirMercado = onAbrirMercado,
-            aviso = conteudo.aviso.takeIf { conteudo.dialogo == null },
-        )
+    Column {
+        TextButton(onClick = viewModel::tentarDeNovo) { Text("Atualizar") }
+        ConteudoPorEstado(estado, onTentarDeNovo = viewModel::tentarDeNovo) { conteudo ->
+            ListaFormScreen(
+                listas = conteudo.listas,
+                nome = conteudo.nome,
+                erro = conteudo.erroCriacao,
+                mensagemSucesso = conteudo.mensagemSucesso,
+                onNomeChange = viewModel::alterarNome,
+                onCriar = viewModel::criarLista,
+                onAbrirLista = onAbrirLista,
+                onEditarLista = viewModel::iniciarEdicao,
+                onExcluirLista = viewModel::solicitarExclusao,
+                onAbrirMercado = onAbrirMercado,
+                aviso = conteudo.aviso.takeIf { conteudo.dialogo == null },
+            )
 
-        when (val dialogo = conteudo.dialogo) {
-            is DialogoLista.Edicao ->
-                DialogoEditarLista(
-                    nomeEditado = dialogo.nome,
-                    erro = conteudo.erroEdicao,
-                    aviso = conteudo.aviso,
-                    onNomeChange = viewModel::alterarNomeEditado,
-                    onSalvar = viewModel::salvarEdicao,
-                    onCancelar = viewModel::fecharDialogo,
-                )
-            is DialogoLista.Exclusao ->
-                DialogoExcluirLista(
-                    lista = dialogo.lista,
-                    aviso = conteudo.aviso,
-                    onConfirmar = viewModel::confirmarExclusao,
-                    onCancelar = viewModel::fecharDialogo,
-                )
-            null -> Unit
+            when (val dialogo = conteudo.dialogo) {
+                is DialogoLista.Edicao ->
+                    DialogoEditarLista(
+                        nomeEditado = dialogo.nome,
+                        erro = conteudo.erroEdicao,
+                        aviso = conteudo.aviso,
+                        onNomeChange = viewModel::alterarNomeEditado,
+                        onSalvar = viewModel::salvarEdicao,
+                        onCancelar = viewModel::fecharDialogo,
+                    )
+                is DialogoLista.Exclusao ->
+                    DialogoExcluirLista(
+                        lista = dialogo.lista,
+                        aviso = conteudo.aviso,
+                        onConfirmar = viewModel::confirmarExclusao,
+                        onCancelar = viewModel::fecharDialogo,
+                    )
+                null -> Unit
+            }
         }
     }
 }

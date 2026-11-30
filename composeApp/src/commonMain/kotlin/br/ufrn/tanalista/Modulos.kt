@@ -8,9 +8,11 @@ import br.ufrn.tanalista.presentation.mercado.MercadoViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-internal val moduloTaNaLista =
+internal val moduloTaNaLista = moduloComRepositorio { RepositorioListasEmMemoria() }
+
+internal fun moduloComRepositorio(criar: () -> RepositorioListas) =
     module {
-        single<RepositorioListas> { RepositorioListasEmMemoria() }
+        single<RepositorioListas> { criar() }
         viewModelOf(::ListasViewModel)
         viewModelOf(::ListaDetalheViewModel)
         viewModelOf(::MercadoViewModel)
