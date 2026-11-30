@@ -13,7 +13,7 @@ class ListaCompraValidatorTest {
     }
 
     @Test
-    fun `colapsa espacos Unicode sem depender da flag (?U)`() {
+    fun `colapsa espacos Unicode sem depender de flag de regex`() {
         assertEquals(
             "leite condensado",
             ListaCompraValidator.normalizarNome("Leite\u0085\u3000condensado\u202F "),

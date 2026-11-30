@@ -6,6 +6,7 @@ import br.ufrn.tanalista.domain.MotivoFalha
 import br.ufrn.tanalista.domain.model.RegistroCompra
 import br.ufrn.tanalista.domain.model.Unidade
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,6 +16,31 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RepositorioPersistenteTest {
+    @Test
+    fun `cache e snapshot permanecem intactos em resposta invalida ou HTTP 500`() =
+        runTest {
+            val fixture = FixtureApi()
+            try {
+                val disco = MemoriaLocal()
+                fixture.repositorio(disco).carregar()
+                val snapshot = disco.valores.toMap()
+                for (status in listOf(HttpStatusCode.OK, HttpStatusCode.InternalServerError)) {
+                    fixture.status = status
+                    fixture.resposta = "<html>proxy</html>"
+                    val reaberto = fixture.repositorio(disco)
+                    reaberto.carregar()
+                    val dados = reaberto.dados.value
+                    assertEquals("Casa", dados.listas.single().nome)
+                    assertEquals("Leite", dados.itens.single().nome)
+                    val esperado = if (status == HttpStatusCode.OK) "Resposta inválida" else "Servidor indisponível"
+                    assertTrue(dados.aviso.orEmpty().contains(esperado))
+                    assertEquals(snapshot, disco.valores)
+                }
+            } finally {
+                fixture.cliente.close()
+            }
+        }
+
     @Test
     fun `modo local persiste planejamento e total apos nova instancia`() =
         runTest {

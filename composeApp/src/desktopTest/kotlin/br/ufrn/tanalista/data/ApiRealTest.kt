@@ -42,12 +42,7 @@ class ApiRealTest {
     @Test
     fun `cliente real integra autenticacao CRUD e cache SQLite pelo tunel`() =
         runTest(timeout = 120.seconds) {
-            val origem = System.getenv("TANALISTA_LIVE_API_URL")
-            assumeTrue("Teste live opt-in: configure TANALISTA_LIVE_API_URL.", origem != null)
-            checkNotNull(origem)
-            require(System.getenv("TANALISTA_LIVE_API_ALLOW_WRITES") == "true")
-            val base = normalizarUrl(origem)
-            require(Url(base).host in setOf("127.0.0.1", "localhost"))
+            val base = origemLive()
             val cliente = criarCliente()
             val api = ClienteApi(base, cliente)
             val arquivo = Files.createTempFile("tanalista-api-real-", ".db").toFile()
@@ -106,6 +101,16 @@ class ApiRealTest {
                 }
             }
         }
+
+    private fun origemLive(): String {
+        val origem = System.getenv("TANALISTA_LIVE_API_URL")
+        assumeTrue("Teste live opt-in: configure TANALISTA_LIVE_API_URL.", origem != null)
+        checkNotNull(origem)
+        require(System.getenv("TANALISTA_LIVE_API_ALLOW_WRITES") == "true")
+        return normalizarUrl(origem).also {
+            require(Url(it).host in setOf("127.0.0.1", "localhost"))
+        }
+    }
 
     private suspend fun autenticarContaSintetica(api: ClienteApi) {
         val email = "mobile-${UUID.randomUUID()}@example.org"

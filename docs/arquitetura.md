@@ -84,13 +84,19 @@ Trocar de conta/origem não copia dados nem transfere listas locais ao servidor.
 - `desktopTest/PersistenciaSqliteTest`: arquivo SQLite real fechado e reaberto.
 - `desktopTest/FluxosInterfaceTest`: seis testes de Compose (formulários,
   configuração, vazio, erro/nova tentativa e Mercado).
+- `desktopTest/TelasUiTest`: seis cenários preservados do PR #57, adaptados
+  para `App(armazenamento)` com host de lifecycle compartilhado.
+- `desktopTest/FalhasInterfaceTest`: três mensagens de falha distintas e
+  recuperação por nova tentativa; `SessaoInterfaceTest` verifica o login.
 - `desktopTest/SimulacaoHttpTest`: CIO real, simulação local Postman opcional,
   servidor 503, proxy HTML 500 e conexão recusada; ver `postman/README.md`.
 - `desktopTest/ApiRealTest`: opt-in pelo túnel loopback, com cadastro sintético,
   CRUD real, fechamento/reabertura SQLite e limpeza das listas criadas.
-- CI executa análise, testes desktop com Xvfb e build Android, publicando APK
+- CI executa análise, testes desktop com Xvfb, testes unitários Android e build Android, publicando APK
   como artefato. Artefato de CI não substitui uma release nem teste por terceiro.
 
-CRUD autenticado no Codespaces foi verificado pelo teste live; validação da
-interface Android em modo avião continua obrigatória antes de fechar #43/#44.
+CRUD autenticado no Codespaces foi verificado pelo teste live e pelo roteiro
+ADB no Samsung SM-G780G. Reabertura em modo avião, total e desmarcação persistidos
+também foram verificados no aparelho; isso não substitui revisão e integração.
 Evidências, limites e roteiro: [integração](integracao-api.md).
+Aceite externo e pendências de entrega: [aceitação da sprint](aceitacao-sprint-2.md).

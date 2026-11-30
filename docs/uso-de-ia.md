@@ -230,3 +230,24 @@ um assinante RSA 3072), conferiu pacote/versão e manifesto e registrou somente
 hashes do APK e certificado público em `docs/release-android.md`.
 O release não foi instalado sobre o debug nem publicado; validação de assinatura
 não equivale a teste funcional do APK release.
+
+#### Consolidação das issues #43, #44, #46 e #47
+
+O assistente incorporou `develop` (PR #57) na branch do #58, preservando os
+seis cenários de interface e os testes unitários Android do outro integrante.
+Os testes foram adaptados para `App(armazenamento)` com um host de lifecycle
+compartilhado; a dependência de UI test ficou apenas em `desktopTest`.
+A configuração detekt passou a permitir nomes descritivos em funções `@Test`,
+sem relaxar a regra de nomes do código de produção.
+
+Foram acrescentadas verificações de mensagens distintas e recuperação pelo
+ViewModel e pela interface, preservação do formulário quando salvar falha e
+snapshot intacto com HTML/HTTP 500. Os testes de domínio usam dublês e os de
+contrato usam MockEngine: não equivalem a derrubar o backend real no aparelho.
+
+O README ganhou instruções de instalação sem toolchain e o documento
+`aceitacao-sprint-2.md` relaciona cobertura e pendências das quatro issues,
+com formulário ainda não preenchido para o teste externo. Não foram inventados
+tempos, aprovação ou experiência de terceiros. A assinatura foi mantida sem
+segredos no Git; builds com credenciais exigem configuration cache desativado.
+Nenhuma release foi publicada e nenhuma issue foi fechada por esse trabalho.

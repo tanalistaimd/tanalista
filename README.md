@@ -121,6 +121,30 @@ Para preparar o APK release com uma chave externa e verificar a assinatura,
 consulte [Assinatura Android e entrega por terceiro](docs/release-android.md).
 O APK debug exigido pela issue #47 continua disponível como artefato do CI.
 
+### Instalar o APK sem compilar
+
+Para testar em um Android **7.0/API 24 ou superior**, não é necessário instalar
+JDK, Gradle nem Android SDK:
+
+1. Consulte [Releases](https://github.com/tanalistaimd/tanalista/releases).
+   A release da Sprint 2 ainda depende da integração e publicação pela equipe.
+   Enquanto isso, um integrante pode fornecer o APK debug validado; a alternativa
+   é baixar `tanalista-debug` na execução de CI aprovada e extrair o ZIP.
+2. Confira o SHA-256 informado junto do APK e instale a partir da origem
+   confiável, seguindo os avisos do Android.
+3. Se já houver uma instalação com assinatura diferente, **pare e peça orientação**.
+   Não desinstale por conta própria: isso apaga os dados locais.
+4. Abra o app. Em **API e conta**, escolha **Usar somente neste aparelho** para
+   o MVP offline, ou configure a API HTTPS conforme a seção seguinte.
+5. Crie uma lista, adicione um item, abra **Modo Mercado** e marque 2 unidades
+   a R$ 6,29. O total deve ser **R$ 12,58**. Feche e reabra em modo avião:
+   lista, item e total devem continuar disponíveis.
+
+O roteiro e o formulário de evidência do teste externo estão em
+[Aceitação da Sprint 2](docs/aceitacao-sprint-2.md). A meta da issue #47 é uma
+pessoa **de fora do grupo** conseguir usar o app em menos de 15 minutos,
+contados desde o acesso ao README/download. Ainda falta essa execução externa.
+
 ### API e conta: configurar sem recompilar
 
 1. Abra **API e conta** no topo da aplicação.
@@ -202,6 +226,13 @@ transição de carregamento até a recuperação.
 
 ```bash
 ./gradlew :composeApp:desktopTest --tests '*EstadoDasListasTest' --tests '*ModulosTest'
+```
+
+Para conferir as falhas distintas e a recuperação pela interface:
+
+```bash
+./gradlew :composeApp:desktopTest --tests '*FalhasInterfaceTest' --tests '*FalhasDeRedeViewModelTest'
+./gradlew :composeApp:testDebugUnitTest
 ```
 
 ## Estrutura

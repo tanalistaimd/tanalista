@@ -125,7 +125,15 @@ class FluxosInterfaceTest {
 }
 
 @Composable
-private fun AplicacaoDeTeste() {
+internal fun AplicacaoDeTeste() {
+    ComLifecycleDeTeste {
+        val disco = remember { MemoriaLocal() }
+        App(disco)
+    }
+}
+
+@Composable
+internal fun ComLifecycleDeTeste(conteudo: @Composable () -> Unit) {
     // O host headless não é uma Window: explicita o lifecycle de uma janela visível.
     val owner =
         remember {
@@ -136,8 +144,7 @@ private fun AplicacaoDeTeste() {
                     }
             }
         }
-    val disco = remember { MemoriaLocal() }
     CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-        App(disco)
+        conteudo()
     }
 }

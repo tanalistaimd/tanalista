@@ -44,10 +44,15 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
-            implementation(libs.compose.ui.test)
             implementation(libs.ktor.client.mock)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        val desktopTest by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui.test)
+            }
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -88,6 +93,9 @@ val hasReleaseSigning = releaseSigning.values.all { !it.isNullOrBlank() }
 require(hasReleaseSigning || releaseSigning.values.all { it == null }) {
     "Assinatura incompleta: configure as quatro variaveis TANALISTA_KEYSTORE_PATH, " +
         "TANALISTA_KEYSTORE_PASSWORD, TANALISTA_KEY_ALIAS e TANALISTA_KEY_PASSWORD."
+}
+require(!hasReleaseSigning || !gradle.startParameter.isConfigurationCacheRequested) {
+    "Use --no-configuration-cache ao fornecer credenciais de assinatura."
 }
 
 android {
@@ -176,6 +184,7 @@ detekt {
     source.setFrom(
         "src/commonMain/kotlin",
         "src/commonTest/kotlin",
+        "src/desktopTest/kotlin",
         "src/androidMain/kotlin",
         "src/desktopMain/kotlin",
     )
