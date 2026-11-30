@@ -262,3 +262,12 @@ editável. O modo local segue disponível e sua escolha é preservada ao reabrir
 Contas de outro servidor não são associadas à nova origem; os caches não são
 apagados. Nenhuma credencial foi embutida. Foram adicionados testes do endpoint
 efetivo, da escolha local e da primeira abertura com URL não editável.
+
+### Issues #45 e #49 — 30/11/2026
+
+**Ferramenta** Codex, a pedido de Thallys.
+
+| Tarefa | O que a ferramenta fez | Como foi verificado |
+| --- | --- | --- |
+| #45 | Acrescentou Turbine em `commonTest` e oito cenários para listas, detalhe e Mercado | Oito cenários passaram tanto em `desktopTest` como em `testDebugUnitTest`. `ktlintCheck`, `detekt` e `assembleDebug` passaram localmente. |
+| #49 | Criou o Compose com autenticação local e preparou o roteiro de reprodução, a pauta da daily e o registro da medição | `ApiRealTest` passou contra a API local. Em clone limpo, o ensaio no desktop chegou a R$ 12,58 em 2min50s com caches disponíveis. Confirmação na daily e execução por alguém de fora do grupo pendentes. |

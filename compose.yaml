@@ -1,0 +1,75 @@
+x-backend: &backend https://github.com/vbarbosadev/tanalista-api.git#8341cd6c3d9aec81fd9bdd5c0b67c4761583831d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tanalista
+      POSTGRES_USER: tanalista
+      POSTGRES_PASSWORD: local-only-change-me
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  barcode:
+    build:
+      context: *backend
+      dockerfile: services/Dockerfile
+
+  chaves:
+    image: alpine:3.22
+    volumes:
+      - jwt_keys:/chaves
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ -d /chaves/jwt ]; then
+          test -s /chaves/jwt/privada.pem
+          test -s /chaves/jwt/publica.pem
+          exit 0
+        fi
+        apk add --no-cache openssl
+        umask 077
+        temporario="$$(mktemp -d /chaves/.jwt.XXXXXX)"
+        trap 'rm -rf "$$temporario"' EXIT
+        openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$$temporario/privada.pem"
+        openssl pkey -in "$$temporario/privada.pem" -pubout -out "$$temporario/publica.pem"
+        chown -R 10001:10001 "$$temporario"
+        mv "$$temporario" /chaves/jwt
+
+  api:
+    build:
+      context: *backend
+      dockerfile: api/src/main/docker/Dockerfile.jvm
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/tanalista
+      DB_USER: tanalista
+      DB_PASSWORD: local-only-change-me
+      BARCODE_GRPC_HOST: barcode
+      BARCODE_GRPC_PORT: "9090"
+      DEV_IDENTITY_ENABLED: "false"
+      AUTH_ENABLED: "true"
+      LOCAL_AUTH_ENABLED: "true"
+      OIDC_ISSUER: https://tanalista.local/
+      OIDC_AUDIENCE: tanalista-api
+      JWT_PRIVATE_KEY_PATH: /chaves/jwt/privada.pem
+      OIDC_JWKS_URL: file:///chaves/jwt/publica.pem
+    ports:
+      - "127.0.0.1:${TANALISTA_API_PORT:-8081}:8081"
+    volumes:
+      - jwt_keys:/chaves:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      barcode:
+        condition: service_healthy
+      chaves:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:
+  jwt_keys:
