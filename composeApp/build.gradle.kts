@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -26,6 +27,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.json)
+            implementation(libs.sqldelight.runtime)
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -39,24 +44,48 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
+            implementation(libs.compose.ui.test)
+            implementation(libs.ktor.client.mock)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
         androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.sqldelight.android)
             implementation(compose.uiTooling)
             implementation(libs.androidx.activity.compose)
         }
         val desktopMain by getting
         desktopMain.dependencies {
+            implementation(libs.ktor.client.cio)
+            implementation(libs.sqldelight.sqlite)
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
         }
     }
 }
 
+sqldelight {
+    databases {
+        create("BancoLocal") {
+            packageName.set("br.ufrn.tanalista.data.local")
+        }
+    }
+}
+
+tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach {
+    exclude { it.file.absolutePath.replace('\\', '/').contains("/generated/") }
+    // O formatter KMP também recebe fontes adicionadas por outros plugins.
+    if (name.endsWith("OverCommonMainSourceSet")) {
+        setSource(fileTree("src/commonMain/kotlin") { include("**/*.kt") })
+    }
+}
+
 android {
     namespace = "br.ufrn.tanalista"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+
+    sourceSets.getByName("debug").manifest.srcFile("src/androidDebug/AndroidManifest.xml")
 
     defaultConfig {
         applicationId = "br.ufrn.tanalista"
