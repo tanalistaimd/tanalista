@@ -10,9 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -142,7 +140,7 @@ class TelasUiTest {
 
             // O estado é publicado por StateFlow. Esperar a tela evita fazer a
             // verificação enquanto o ViewModel ainda carrega os dados iniciais.
-            waitUntil(10_000) {
+            waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Total do carrinho · R$ 0,00").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithContentDescription("Marcar como comprado · Arroz").performClick()
@@ -152,13 +150,13 @@ class TelasUiTest {
             campos[1].performTextReplacement("2")
             onNodeWithText("Marcar comprado").performClick()
 
-            waitUntil(10_000) {
+            waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Total do carrinho · R$ 15,00").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText("Total do carrinho · R$ 15,00").assertIsDisplayed()
 
             onNodeWithText("Desmarcar compra").performClick()
-            waitUntil(10_000) {
+            waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Total do carrinho · R$ 0,00").fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText("Total do carrinho · R$ 0,00").assertIsDisplayed()
