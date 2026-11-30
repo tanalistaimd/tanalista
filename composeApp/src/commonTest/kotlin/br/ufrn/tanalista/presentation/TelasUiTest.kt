@@ -1,12 +1,8 @@
 package br.ufrn.tanalista.presentation
 
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
@@ -17,47 +13,47 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import br.ufrn.tanalista.App
 import br.ufrn.tanalista.data.RepositorioListasEmMemoria
 import br.ufrn.tanalista.domain.DadosItem
-import br.ufrn.tanalista.domain.model.ListaComProgresso
-import br.ufrn.tanalista.domain.model.ListaCompra
-import br.ufrn.tanalista.domain.model.ProgressoCompra
-import br.ufrn.tanalista.presentation.lista.ListaFormScreen
 import br.ufrn.tanalista.presentation.mercado.MercadoDestino
 import br.ufrn.tanalista.presentation.mercado.MercadoViewModel
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Exercita o que aparece nas telas e as ações disponíveis para quem usa o app.
+ * Confere as telas enquanto o app é usado.
  *
- * Os formulários usam estados controlados para isolar a interface. No Modo Mercado,
- * o teste usa o ViewModel e um repositório em memória para conferir o total real.
+ * Os cenários de listas passam pelo App, pelo ListasViewModel e pelo NavHost.
+ * O Modo Mercado usa um ViewModel com repositório em memória para conferir o total.
  */
 @OptIn(ExperimentalTestApi::class)
 class TelasUiTest {
-    private val lista = ListaCompra(1, "Compras do mês")
-
     @Test
     fun telaInicialSemListasMostraEstadoVazio() =
         runComposeUiTest {
-            setContent { telaListas(listas = emptyList()) }
+            setContent { App() }
 
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Nenhuma lista criada ainda.").fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithText("Nenhuma lista criada ainda.").assertIsDisplayed()
         }
 
     @Test
     fun formularioComNomeVazioBloqueiaCriacao() =
         runComposeUiTest {
-            setContent {
-                telaListas(
-                    listas = emptyList(),
-                    erro = "O nome da lista é obrigatório.",
-                )
-            }
+            setContent { App() }
 
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Criar lista").fetchSemanticsNodes().isNotEmpty()
+            }
+            // O próprio ListasViewModel valida o formulário após a tentativa.
+            onNodeWithText("Criar lista").performClick()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("O nome da lista é obrigatório.").fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithText("O nome da lista é obrigatório.").assertIsDisplayed()
             onNodeWithText("Criar lista").assertIsNotEnabled()
         }
@@ -65,48 +61,51 @@ class TelasUiTest {
     @Test
     fun formularioPermiteCriarEExibirListaValida() =
         runComposeUiTest {
-            setContent {
-                var nome by remember { mutableStateOf("") }
-                var listas by remember { mutableStateOf(emptyList<ListaComProgresso>()) }
+            setContent { App() }
 
-                // A tela recebe dados e callbacks; o estado controlado permite
-                // testar a digitação e a resposta visual sem depender do banco.
-                ListaFormScreen(
-                    listas = listas,
-                    nome = nome,
-                    erro = null,
-                    mensagemSucesso = null,
-                    onNomeChange = { nome = it },
-                    onCriar = {
-                        if (nome.isNotBlank()) {
-                            listas = listOf(ListaComProgresso(ListaCompra(1, nome), ProgressoCompra(0, 0)))
-                            nome = ""
-                        }
-                    },
-                    onAbrirLista = {},
-                    onEditarLista = {},
-                    onExcluirLista = {},
-                )
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()
             }
-
+            // Digitar e criar passa pela tela, pelo ViewModel e pelo repositório real em memória.
             onNode(hasSetTextAction()).performTextInput("Compras do mês")
             onNodeWithText("Criar lista").performClick()
+
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Lista criada com sucesso.").fetchSemanticsNodes().isNotEmpty()
+            }
             onNodeWithText("Compras do mês").assertIsDisplayed()
         }
 
     @Test
-    fun clicarNaListaSolicitaAberturaDaListaCorreta() =
+    fun clicarNaListaAbreOsDetalhesDaListaCorreta() =
         runComposeUiTest {
-            var listaAberta: Int? = null
-            setContent {
-                telaListas(
-                    listas = listOf(ListaComProgresso(lista, ProgressoCompra(0, 0))),
-                    onAbrirLista = { listaAberta = it.id },
-                )
+            setContent { App() }
+
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNode(hasSetTextAction()).performTextInput("Lista Casa")
+            onNodeWithText("Criar lista").performClick()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Lista Casa").fetchSemanticsNodes().isNotEmpty()
             }
 
-            onNodeWithText("Compras do mês").performClick()
-            runOnIdle { assertEquals(1, listaAberta) }
+            onNode(hasSetTextAction()).performTextInput("Lista Trabalho")
+            onNodeWithText("Criar lista").performClick()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Lista Trabalho").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            // O clique percorre o NavHost. Conferimos a tela que abriu,
+            // não apenas o ID que um callback recebeu.
+            onNodeWithText("Lista Trabalho").performClick()
+            waitUntil(timeoutMillis = 10_000) {
+                onAllNodesWithText("Nenhum item adicionado ainda.").fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("Lista Trabalho").assertIsDisplayed()
+            onNodeWithText("Itens").assertIsDisplayed()
+            onNodeWithText("Lista Casa").assertDoesNotExist()
+            onNodeWithText("Nova lista").assertDoesNotExist()
         }
 
     @Test
@@ -161,23 +160,4 @@ class TelasUiTest {
             }
             onNodeWithText("Total do carrinho · R$ 0,00").assertIsDisplayed()
         }
-
-    @Composable
-    private fun telaListas(
-        listas: List<ListaComProgresso>,
-        erro: String? = null,
-        onAbrirLista: (ListaCompra) -> Unit = {},
-    ) {
-        ListaFormScreen(
-            listas = listas,
-            nome = "",
-            erro = erro,
-            mensagemSucesso = null,
-            onNomeChange = {},
-            onCriar = {},
-            onAbrirLista = onAbrirLista,
-            onEditarLista = {},
-            onExcluirLista = {},
-        )
-    }
 }
