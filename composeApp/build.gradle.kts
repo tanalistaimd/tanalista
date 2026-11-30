@@ -41,11 +41,11 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
-            implementation("org.jetbrains.compose.ui:ui-test:1.12.0")
         }
         val desktopTest by getting {
             dependencies {
                 implementation(compose.desktop.currentOs)
+                implementation("org.jetbrains.compose.ui:ui-test:1.12.0")
             }
         }
         androidMain.dependencies {
@@ -112,6 +112,7 @@ detekt {
     source.setFrom(
         "src/commonMain/kotlin",
         "src/commonTest/kotlin",
+        "src/desktopTest/kotlin",
         "src/androidMain/kotlin",
         "src/desktopMain/kotlin",
     )
