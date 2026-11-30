@@ -20,6 +20,24 @@ O GitHub não registra diretamente o tempo de trabalho ativo de desenvolvimento.
 - **Tempo total observável (T):** primeiro commit até merge, igual a P1 + E + P2.
 - **Eficiência operacional proxy:** `(P1 + P2) / T × 100`. **Não é eficiência real de fluxo**: sem registros de início/fim do trabalho ativo, a eficiência real permanece indeterminada. A razão é apresentada apenas para explicitar como a métrica será calculada quando os apontamentos existirem.
 
+### Diagrama do fluxo de valor
+
+O percurso abaixo representa a passagem da ideia à entrega do incremento. **P1, E e P2 são intervalos observáveis (proxies), não horas de trabalho ativo.** Os valores exibidos representam a soma das quatro PRs analisadas.
+
+```mermaid
+flowchart TD
+    A["Ideia / necessidade<br/>Tempo não medido"] --> B["Desenvolvimento<br/>Trabalho ativo não medido"]
+    B --> C["Primeiro commit → abertura da PR<br/>P1 = 5,10 h"]
+    C --> D["Abertura da PR → primeira aprovação<br/>E = 201,33 h"]
+    D --> F["Aprovação → merge<br/>P2 = 0,80 h"]
+    F --> G["Incremento integrado à branch de destino"]
+    G --> H["Entrega / implantação para usuários<br/>Tempo não medido"]
+
+    style D stroke-width:3px
+```
+
+A **primeira revisão humana registrada** nas quatro PRs foi a própria aprovação. O trecho E, portanto, serve também para a linha de base histórica de primeira revisão, mas pode conter trabalho e outras atividades entre abertura e aprovação. O merge na branch de destino não comprova implantação para usuários.
+
 ## 3. Itens concluídos e medições
 
 Todas as horas abaixo são UTC, com datas no formato DD/MM/AAAA. Durações arredondadas a duas casas decimais.
@@ -33,11 +51,13 @@ Todas as horas abaixo são UTC, com datas no formato DD/MM/AAAA. Durações arre
 
 **Totais da amostra (4 PRs, horários exatos usados no cálculo):** P1 = **5,10 h**; E = **201,33 h**; P2 = **0,80 h**; T = **207,23 h**. Eficiência operacional **proxy agregada = (5,10 + 0,80) / 207,23 × 100 = 2,85%**. Esse percentual não deve ser tratado como eficiência real de trabalho.
 
-**Indicador mais confiável:** a média entre abertura da PR e aprovação foi **50,33 h**. Duas das quatro PRs (#39 e #40) levaram mais de **48 h** até a aprovação. Como aprovação não é sinônimo de primeira revisão, esse indicador **não permite concluir** quantas PRs descumpriram a futura meta de **primeira revisão em até 48 h**.
+**Indicadores históricos:** a média entre abertura da PR e aprovação foi **50,33 h**. A verificação dos registros de revisão das quatro PRs mostrou que a **primeira revisão humana registrada foi a aprovação** em cada caso. Assim, **2 das 4 PRs (50%)** tiveram a primeira revisão registrada em até **48 h corridas após a abertura** (#29 e #30); nas demais (#39 e #40), o intervalo foi superior a 48 h. Trata-se de uma **linha de base retrospectiva**, não de uma avaliação de cumprimento de regra previamente acordada. A futura meta operacional medirá a primeira revisão a partir do momento em que a PR estiver pronta, que pode não coincidir com a abertura.
 
 ## 4. Gargalo e hipótese de melhoria
 
 O maior intervalo observável está entre **abertura e aprovação**: 201,33 h, frente a 5,90 h combinadas dos segmentos P1 e P2 medidos como proxies. Em especial, as PRs #39 e #40 passaram aproximadamente 68–69 h nesse estado, atravessando o fim de semana. É um **gargalo candidato de revisão/coordenação**, não prova de inatividade do time. É necessário examinar comentários, commits intermediários, horários úteis e pedidos de revisão para descobrir a causa.
+
+**Contextualização do período histórico:** as PRs #39 e #40 foram abertas na sexta-feira, **20/11/2026**, e aprovadas na segunda-feira, **23/11/2026**. A medição considera horas corridas e, portanto, inclui o fim de semana. Além disso, **não há confirmação de que a meta de 48 horas já estivesse formalizada e comunicada à equipe** no momento dessas PRs. Os intervalos são utilizados para diagnosticar oportunidades de melhoria no processo, **não para caracterizar descumprimento ou responsabilizar integrantes**. O fim de semana compôs a contagem, mas não é possível atribuir exclusivamente a ele a duração observada.
 
 **Hipótese:** atribuir explicitamente um revisor e garantir a **primeira resposta de revisão em até 48 horas corridas** após a PR estar pronta pode reduzir o tempo até a aprovação e evitar PRs paradas sem acompanhamento.
 
@@ -67,7 +87,7 @@ O maior intervalo observável está entre **abertura e aprovação**: 201,33 h, 
 | Medida | Antes (amostra histórica) | Meta | Depois (semana experimental) |
 | --- | --- | --- | --- |
 | Abertura até aprovação | Média **50,33 h** (4 PRs) | Monitorar tendência de redução | **Não medido** |
-| Primeira revisão em até 48 h | **Não apurado** — timestamps de primeira revisão não auditados para todas as PRs | **100%** das PRs elegíveis | **Não medido** |
+| Primeira revisão em até 48 h | **50% (2 de 4 PRs)**, contadas da **abertura**; primeira revisão humana registrada = aprovação | **100%** das PRs elegíveis, contadas desde que estejam prontas para revisão | **Não medido** |
 | Eficiência real do fluxo | **Não calculável** apenas com eventos GitHub | Registrar tempo ativo e espera separadamente | **Não medido** |
 
 ## 6. Limitações e próximos passos
