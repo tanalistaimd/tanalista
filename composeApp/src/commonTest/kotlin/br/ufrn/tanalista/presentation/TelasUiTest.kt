@@ -1,6 +1,7 @@
 package br.ufrn.tanalista.presentation
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -12,6 +13,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import br.ufrn.tanalista.App
 import br.ufrn.tanalista.data.RepositorioListasEmMemoria
 import br.ufrn.tanalista.domain.DadosItem
@@ -78,7 +83,20 @@ class TelasUiTest {
     @Test
     fun clicarNaListaAbreOsDetalhesDaListaCorreta() =
         runComposeUiTest {
-            setContent { App() }
+            // Evita que o encerramento do cenário desktop force o NavController
+            // a destruir uma entrada de navegação ainda em INITIALIZED.
+            val donoCicloDeVida =
+                object : LifecycleOwner {
+                    override val lifecycle =
+                        LifecycleRegistry.createUnsafe(this).apply {
+                            currentState = Lifecycle.State.RESUMED
+                        }
+                }
+            setContent {
+                CompositionLocalProvider(LocalLifecycleOwner provides donoCicloDeVida) {
+                    App()
+                }
+            }
 
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()
