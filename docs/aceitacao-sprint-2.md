@@ -72,7 +72,19 @@ A trilha offline valida instalação/uso e persistência, não a integração co
 API. A trilha escolhida deve constar do registro. Na trilha online, novas escritas
 após reabrir exigem novo login.
 
-## Registro do teste externo — ainda não executado
+## Registro do teste externo — relato recebido, dados complementares pendentes
+
+**Fonte:** feedback da testadora externa repassado pelo mantenedor. Não houve
+observação direta pelo assistente.
+
+> **Resultado do teste externo:** a pessoa conseguiu utilizar a aplicação, mas
+> teve dificuldade inicial para entender como adicionar itens/produtos e editar
+> listas. Com o tempo, compreendeu essas ações e conseguiu prosseguir. O relato
+> indica necessidade de tornar essas funções mais claras e fáceis de encontrar.
+
+O relato não informa duração, aparelho, versão do Android, ajuda recebida ou
+resultado de cada passo. Portanto, ainda não comprova a meta de menos de
+15 minutos nem a execução completa do roteiro, inclusive modo avião.
 
 | Campo | Registro |
 | --- | --- |
@@ -84,13 +96,23 @@ após reabrir exigem novo login.
 | Trilha local ou API HTTPS | Pendente |
 | Tempo até usar o MVP | Pendente |
 | Resultado de cada passo / modo avião | Pendente |
-| Ajuda recebida / erros / dificuldades | Pendente |
+| Ajuda recebida / erros / dificuldades | Dificuldade inicial para adicionar itens/produtos e editar listas; conseguiu prosseguir com o tempo. Ajuda recebida não informada. |
 | Resultado: menos de 15 minutos? | Pendente |
 | Correções e repetição, se necessárias | Pendente |
 
 Não preencher a tabela com a duração dos testes do assistente: não é teste por
 terceiro. A reprodução do backend com Compose em menos de 10 minutos pertence
 à #49, fora do escopo desta aceitação.
+
+### Melhorias sugeridas a partir do relato
+
+- Usar o termo consistente **item da lista**, evitando confusão com cadastro
+  separado de produtos.
+- Explicar na tela inicial: **Crie uma lista e toque nela para adicionar itens.**
+- Tornar as ações explícitas, como **Adicionar item** e **Editar nome da lista**.
+
+São propostas, ainda não implementadas ou validadas pela testadora. Não
+representam uma causa comprovada nem substituem os dados complementares.
 
 ## Publicação após integração
 
