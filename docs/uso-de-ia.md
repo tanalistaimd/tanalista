@@ -90,3 +90,91 @@ edições concorrentes e os identificadores de navegação das versões anterior
 No emulador Android, o Codex verificou criação de lista e item, edição,
 remoção e desfazer, atualização do total, deep links e recriação da tela após
 trocar o tamanho da fonte.
+
+### API e persistência, #43/#44 (30/11/2026)
+
+**Ferramenta:** OpenCode (GPT-6.1 Sol Fast), solicitado por Vinicius.
+Base mobile: branch do PR #55; referência do backend: main `1b6ecdfa`, conforme
+correção explícita do solicitante. Não foram descartados documentos locais nem
+alterado o checkout de `../tanalista-api`.
+
+O assistente acrescentou Ktor, DTOs, configuração de URL pela interface,
+cadastro/login, SQLDelight, vínculo persistido entre IDs locais e UUIDs,
+cache por origem/usuário e persistência do Mercado. Documentou contrato,
+arquitetura e o limite: sem fila offline ou upload de compras, pois o backend
+ainda não oferece esse protocolo. Senha e Bearer ficam somente em memória.
+
+Verificações executadas durante o trabalho:
+
+- `gradlew.bat ktlintCheck detekt`: passou após correções de estilo e exclusão
+  dos arquivos gerados pelo SQLDelight da análise do código autoral.
+- `:composeApp:assembleDebug`: passou, gerando APK local.
+- Teste SQLite: fechamento e reabertura de arquivo real, com listas/itens/total.
+- MockEngine: falhas distintas, PATCH com opcionais e campo não editado,
+  isolamento de cache e preservação de compra na atualização.
+- Cadastro/login/perfil, credenciais ausentes do armazenamento, paginação além
+  de 100 itens e normalização Unicode também receberam testes.
+- Simulação Postman CLI 1.75.0: CIO real consumiu listas/itens e preservou cache
+  sob 503 JSON, 500 HTML e conexão recusada. Eventos HTTP conferidos no log local.
+  Busca pelo mock do proprietário não foi autenticada (CLI sem login);
+  fixtures de leitura foram derivadas do contrato Java da main, não da API viva.
+
+Verificação consolidada local: `ktlintCheck detekt :composeApp:desktopTest
+:composeApp:assembleDebug`, com `TANALISTA_SIMULATION_URL` configurada, passou
+com **77 testes**, incluindo seis de interface e o teste HTTP real da simulação.
+
+A suíte de interface exigiu lifecycle explícito no host de teste headless e
+cliques de navegação no dispatcher Main. Isso é infraestrutura de teste, não
+evidência de execução manual em aparelho.
+
+Permanecem necessários: revisão humana, CI remoto, teste Android em modo avião,
+release e teste por terceiro. A verificação real do Codespaces está registrada abaixo.
+Não foram inventadas métricas DORA, tempos de fluxo, retrospectiva ou vídeos.
+Não houve push, abertura de PR, atribuição nem fechamento de issues nesta execução.
+
+#### Verificação com o Codespaces disponibilizado pelo solicitante
+
+Depois da autorização do GitHub CLI e abertura do túnel **no Windows local**,
+o health real passou em uma asserção Postman (JSON/UP, exit code 0).
+Foi acrescentado e executado `ApiRealTest`, com CIO/repositório/SQLite reais:
+cadastro/login, perfil, CRUD, conflito de nome, reabertura sem sessão e preservação
+do Mercado ao atualizar. O teste passou e apagou suas listas. Uma conta sintética
+ficou sem dados, porque não há endpoint para excluir conta. Senha/token foram
+gerados em memória, sem relatórios ou arquivos de credenciais.
+
+Detalhes e comandos em `docs/integracao-api.md`. Não foi desligada a rede do
+Codespace nem validada a interface em Android: não havia dispositivo conectado.
+
+#### Retorno do teste manual no aparelho
+
+Vinicius conectou um Samsung SM-G780G (Android 13/API 33) e assumiu o roteiro
+manual. A instalação inicial foi bloqueada pelo verificador do aparelho; após
+intervenção do usuário, a instalação foi autorizada sem desativar proteções pelo
+assistente. O usuário relatou “sem conexão com a API” no formulário.
+
+O túnel e o `adb reverse` estavam ativos, e o health continuava UP. A inspeção do
+manifesto mesclado revelou que `src/androidDebug/AndroidManifest.xml` não estava
+vinculado ao source set Android debug. O build foi corrigido para declarar
+explicitamente esse caminho. O novo APK foi instalado com `adb install -r`,
+preservando dados. `ktlintCheck detekt assembleDebug processReleaseMainManifest`
+passou; XMLs mesclados confirmaram HTTP liberado somente em debug, não em release.
+O sucesso do login e dos demais fluxos na interface ainda depende do retorno
+do teste manual do usuário.
+
+#### Sessão esquecida logo após o login
+
+O usuário relatou que, ao entrar em “API e conta”, a tela principal voltava a
+pedir “Entre novamente em API e conta”. O caso foi reproduzido em teste de
+interface headless (`SessaoInterfaceTest`): após o login, nenhuma requisição a
+`listas` partia e o ViewModel continuava usando o repositório sem token.
+
+Causa: o `KoinApplication` não era reiniciado quando a revisão da sessão mudava,
+embora o repositório e o `ViewModelStoreOwner` fossem recriados. O ViewModel novo
+recebia o repositório antigo, sem Bearer, e o carregamento caía em
+`SESSAO_EXPIRADA`.
+
+Correção: cada revisão de sessão cria explicitamente um `Koin` com
+`koinApplication { }`, fornecido por `KoinContext`, e o fecha em `onDispose`
+junto com o `ViewModelStore`. O teste falhou antes e passa depois, verificando a
+rota `listas` com `Authorization: Bearer` e o desaparecimento do aviso. Nenhuma
+credencial real foi usada no teste.
