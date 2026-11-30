@@ -41,6 +41,12 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation("org.jetbrains.compose.ui:ui-test:1.12.0")
+        }
+        val desktopTest by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+            }
         }
         androidMain.dependencies {
             implementation(compose.uiTooling)
