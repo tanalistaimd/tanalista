@@ -40,8 +40,17 @@ jobs:
       - name: ktlint e detekt
         run: ./gradlew ktlintCheck detekt --no-daemon
 
+      # Os testes Compose abrem uma janela virtual, mesmo quando executados sem emulador.
+      - name: Prepara ambiente gráfico para os testes Compose
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libegl1 libfontconfig1 xvfb
+
       - name: Testes do alvo desktop
-        run: ./gradlew :composeApp:desktopTest --no-daemon
+        run: xvfb-run -a ./gradlew :composeApp:desktopTest --no-daemon
+
+      - name: Testes unitários Android
+        run: ./gradlew :composeApp:testDebugUnitTest --no-daemon
 
       - name: Build do APK de depuração
         run: ./gradlew :composeApp:assembleDebug --no-daemon
@@ -54,5 +63,9 @@ jobs:
           path: |
             composeApp/build/reports/ktlint/
             composeApp/build/reports/detekt/
+            composeApp/build/test-results/desktopTest/
+            composeApp/build/reports/tests/desktopTest/
+            composeApp/build/test-results/testDebugUnitTest/
+            composeApp/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
           retention-days: 7
