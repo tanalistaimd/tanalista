@@ -178,3 +178,19 @@ Correção: cada revisão de sessão cria explicitamente um `Koin` com
 junto com o `ViewModelStore`. O teste falhou antes e passa depois, verificando a
 rota `listas` com `Authorization: Bearer` e o desaparecimento do aviso. Nenhuma
 credencial real foi usada no teste.
+
+#### Validação Android pelo HTTPS público
+
+Com a porta do Codespace tornada pública pelo usuário, o assistente testou
+cadastro/login, criação de lista/item e Modo Mercado diretamente no Samsung
+SM-G780G. O crash ao digitar o nome foi identificado no logcat como
+`PatternSyntaxException`: Android não aceita a flag `(?U)`. Foi substituída
+por uma classe explícita de espaços Unicode nas implementações Android e desktop,
+com teste de regressão compartilhado.
+
+Após instalar o APK corrigido, passaram seis etapas via interface ADB:
+cadastro/login, lista confirmada na API, item confirmado na API, total R$ 12,58,
+reabertura em modo avião com Wi-Fi desligado e desmarcação offline persistida
+após outra reabertura. Conectividade restaurada e lista sintética removida ao
+final; nenhuma credencial registrada. Limites e evidências em
+`docs/integracao-api.md`. Revisão humana e merge continuam pendentes.

@@ -170,9 +170,49 @@ recebe `404` na lista do primeiro e `0` listas; remoção de item e de lista
 1,5 s, cobrindo autenticação, CRUD, conflito normalizado, cache SQLite e
 reabertura. A suíte desktop completa seguiu com 79 testes e 0 falhas.
 
-Isso valida o contrato e o cliente no desktop. **Continua pendente** o mesmo
+Isso valida o contrato e o cliente no desktop. Naquele momento continuava pendente o mesmo
 roteiro no aparelho Android — cadastro pela interface, Modo Mercado, modo avião
 e reabertura — porque o aparelho estava desconectado no momento da verificação.
+
+## Android contra o HTTPS público — 30/11/2026
+
+Após o responsável tornar a porta pública, `/q/health` em
+`https://opulent-space-lamp-jj599jg5qwpgf5q6q-8081.app.github.dev`
+respondeu HTTP 200, JSON com aplicação e banco `UP`, sem autenticação do GitHub.
+O app foi configurado com essa origem HTTPS, sem túnel nem `adb reverse`.
+
+O primeiro teste revelou um crash Android ao digitar o nome da lista:
+`PatternSyntaxException` em `Normalizacao.android.kt`, pois o motor de regex
+do Android rejeita `(?U)`. A correção usa a classe explícita de espaços Unicode
+nas duas plataformas e acrescenta um teste de regressão em `commonTest`.
+
+APK corrigido instalado com `adb install -r` no Samsung SM-G780G,
+Android 13/API 33. Roteiro automatizado pela interface via ADB:
+
+- Cadastro e login com conta sintética, sem reaparecer o pedido de sessão.
+- Criação de `CompraAndroid` e `LeiteAndroid`, quantidade 2; consultas HTTP
+  autenticadas confirmaram ambos os registros no backend.
+- Modo Mercado: preço encontrado R$ 6,29, quantidade 2, total R$ 12,58.
+- Modo avião ativado, Wi-Fi desativado e processo encerrado; após reabrir,
+  lista, item e total R$ 12,58 preservados.
+- Desmarcação offline; segunda reabertura preservou o total R$ 0,00.
+
+Ao terminar, foram restauradas as configurações de conectividade anteriores e
+removida a lista sintética da API. Contas sintéticas permanecem, pois não há
+endpoint para excluí-las. Nenhuma senha ou token foi gravado no relatório.
+Captura do carrinho fica localmente em
+`%LOCALAPPDATA%/Temp/opencode/ta-https-mercado.png`; as seis etapas passaram
+na saída do roteiro.
+Edição e exclusão pela interface Android não fizeram parte deste roteiro;
+o CRUD completo continua coberto pelo teste de cliente descrito acima.
+Não equivale à revisão por terceiro, release assinado ou fechamento das issues.
+
+Após incluir também U+0085 na classe de espaços Unicode, análise, testes desktop
+e build passaram novamente. A tentativa de reinstalar esse APK final foi
+recusada pelo aparelho (`INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed`).
+Na mesma repetição, o HTTPS voltou a responder 302 para autenticação do GitHub,
+e o login não terminou. Portanto, a evidência Android acima corresponde ao APK
+anterior à inclusão de U+0085; a repetição do artefato final continua pendente.
 
 ## Outras issues sem responsável
 

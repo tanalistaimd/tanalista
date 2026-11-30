@@ -13,6 +13,18 @@ class ListaCompraValidatorTest {
     }
 
     @Test
+    fun `colapsa espacos Unicode sem depender da flag (?U)`() {
+        assertEquals(
+            "leite condensado",
+            ListaCompraValidator.normalizarNome("Leite\u0085\u3000condensado\u202F "),
+        )
+        assertEquals(
+            "arroz integral",
+            ListaCompraValidator.normalizarNome("\u00a0ARROZ\u2009INTEGRAL\u00a0"),
+        )
+    }
+
+    @Test
     fun `deve normalizar nome removendo acentos maiusculas e espacos extras`() {
         val resultado =
             ListaCompraValidator.normalizarNome(
