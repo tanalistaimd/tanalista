@@ -223,6 +223,28 @@ cadastro/login, lista/item confirmados no backend, total R$ 12,58, reabertura
 em modo avião e desmarcação offline persistida na segunda reabertura.
 Conectividade restaurada e lista sintética removida ao terminar.
 
+### Edição e exclusão pela interface Android
+
+Roteiro complementar executado no mesmo Samsung SM-G780G contra o HTTPS
+público, com nova conta sintética. Oito verificações passaram:
+
+1. Cadastro e login pela interface.
+2. Renomeação de `ListaEdicao` para `ListaRenomeada`, confirmada na API.
+3. Edição de `ItemOriginal` para `ItemEditado` e quantidade de 2 para 3;
+   consulta à API confirmou os novos valores e o mesmo UUID.
+4. Lista e item editados preservados após encerrar e reabrir sem token.
+5. Novo login e remoção do item pela interface; API confirmou zero itens.
+6. Item removido não reapareceu após outra reabertura.
+7. Novo login e exclusão da lista pelo diálogo de confirmação; API confirmou
+   zero listas.
+8. Lista excluída não reapareceu após outra reabertura.
+
+O roteiro manteve senha/token somente em memória e encerrou sem listas de teste
+remanescentes na conta. Resultado local em
+`%LOCALAPPDATA%/Temp/opencode/ta-crud-etapas.json`.
+Essa execução complementa o roteiro anterior com o CRUD pela interface; não
+substitui aprovação humana, release assinado ou teste de instalação por terceiro.
+
 ## Outras issues sem responsável
 
 | Issue | Contribuição deste incremento | O que ainda falta |

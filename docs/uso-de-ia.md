@@ -201,3 +201,14 @@ o roteiro local de automação: a limpeza incompleta do campo concatenava a URL
 nova à anterior e causava erro de conexão. O roteiro agora seleciona todo o texto
 e verifica a URL antes de autenticar. Nenhuma mudança no app foi necessária para
 essa falha de automação.
+
+#### CRUD complementar no aparelho
+
+O assistente executou oito verificações adicionais por ADB no Samsung SM-G780G,
+contra o HTTPS público: autenticação, renomeação de lista, edição de nome e
+quantidade do item mantendo UUID, reabertura com edições preservadas, remoção
+de item, reabertura sem reaparecimento, exclusão confirmada de lista e nova
+reabertura sem reaparecimento. Escritas foram conferidas na API com a conta
+sintética da execução. Nenhuma mudança no código do app foi necessária; não
+restaram listas de teste, e senha/token permaneceram somente em memória.
+Não houve merge nem fechamento automático de issues.
