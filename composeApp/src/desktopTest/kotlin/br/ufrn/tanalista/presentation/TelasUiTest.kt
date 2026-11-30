@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
-import br.ufrn.tanalista.App
 import br.ufrn.tanalista.data.RepositorioListasEmMemoria
 import br.ufrn.tanalista.domain.DadosItem
 import br.ufrn.tanalista.presentation.mercado.MercadoDestino
@@ -34,7 +33,7 @@ class TelasUiTest {
     @Test
     fun telaInicialSemListasMostraEstadoVazio() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { AplicacaoDeTeste() }
 
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nenhuma lista criada ainda.").fetchSemanticsNodes().isNotEmpty()
@@ -45,7 +44,7 @@ class TelasUiTest {
     @Test
     fun formularioComNomeVazioBloqueiaCriacao() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { AplicacaoDeTeste() }
 
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Criar lista").fetchSemanticsNodes().isNotEmpty()
@@ -62,7 +61,7 @@ class TelasUiTest {
     @Test
     fun formularioPermiteCriarEExibirListaValida() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { AplicacaoDeTeste() }
 
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()
@@ -80,7 +79,7 @@ class TelasUiTest {
     @Test
     fun clicarNaListaAbreOsDetalhesDaListaCorreta() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { AplicacaoDeTeste() }
 
             waitUntil(timeoutMillis = 10_000) {
                 onAllNodesWithText("Nova lista").fetchSemanticsNodes().isNotEmpty()

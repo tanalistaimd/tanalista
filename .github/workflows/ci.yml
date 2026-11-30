@@ -55,6 +55,14 @@ jobs:
       - name: Build do APK de depuração
         run: ./gradlew :composeApp:assembleDebug --no-daemon
 
+      - name: Publica APK de depuração como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanalista-debug
+          path: composeApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Publica os relatórios quando algo falha
         if: failure()
         uses: actions/upload-artifact@v4

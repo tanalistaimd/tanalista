@@ -52,7 +52,7 @@ internal abstract class TelaComRepositorioViewModel(
             when (estado) {
                 Carga.Carregando -> EstadoTela.Carregando
                 is Carga.Erro -> EstadoTela.Erro(estado.mensagem)
-                Carga.Disponivel -> montar(dados, valores, mensagem)
+                Carga.Disponivel -> montar(dados, valores, mensagem ?: dados.aviso)
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, EstadoTela.Carregando)
 
@@ -95,6 +95,9 @@ private fun MotivoFalha.mensagem(): String =
     when (this) {
         MotivoFalha.SEM_CONEXAO -> "Sem conexão. Confira a rede e tente de novo."
         MotivoFalha.RESPOSTA_INVALIDA -> "O servidor retornou uma resposta inválida."
+        MotivoFalha.SESSAO_EXPIRADA -> "Entre novamente em API e conta para atualizar ou salvar."
+        MotivoFalha.SERVIDOR_INDISPONIVEL -> "O servidor está indisponível. Tente de novo mais tarde."
+        MotivoFalha.ARMAZENAMENTO -> "Não foi possível acessar os dados no aparelho."
         MotivoFalha.LISTA_INEXISTENTE -> "Lista não encontrada"
         MotivoFalha.LISTA_INVALIDA -> "O nome da lista é inválido."
         MotivoFalha.LISTA_DUPLICADA -> "Já existe uma lista com esse nome."

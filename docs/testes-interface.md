@@ -19,7 +19,11 @@ Os testes utilizam a API de testes do Compose Multiplatform e estão em `compose
 
 ## Como os testes funcionam
 
-Os testes de estado vazio, validação, criação e navegação montam o próprio `App()`. Assim, as interações com o formulário passam pelo `ListasViewModel` e pelo `RepositorioListasEmMemoria`; a abertura dos detalhes é conferida após a navegação pelo `NavHost` real. O teste verifica o conteúdo da tela aberta, não apenas o identificador entregue a um callback.
+Os testes de estado vazio, validação, criação e navegação montam `App(armazenamento)`
+por um host compartilhado de teste, com armazenamento em memória e lifecycle
+ativo. As interações passam pelo `ListasViewModel` e pelo repositório persistente
+em modo local; a abertura dos detalhes usa o `NavHost` real. O teste verifica o
+conteúdo da tela aberta, não apenas o identificador entregue a um callback.
 
 O cenário de falha de carregamento exercita o componente `ConteudoPorEstado` com o estado de erro e verifica a ação de tentar novamente. Já o Modo Mercado usa `MercadoViewModel` com repositório em memória para registrar uma compra, conferir o total e validar o recálculo ao desmarcar o item.
 
@@ -54,4 +58,25 @@ A tarefa `testDebugUnitTest` executa os testes unitários Android, sem tentar ex
 
 O workflow **Análise estática e build** terminou com o resultado **success**. A verificação da suíte Android foi incorporada ao CI e os testes de interface foram movidos de `commonTest` para `desktopTest` para evitar sua execução no runner de testes unitários Android.
 
-Essa evidência confirma a execução automatizada no commit indicado. A Issue #46 e a PR #57 ainda dependem da revisão e dos procedimentos de integração do repositório; o CI aprovado, por si só, não representa merge ou encerramento da issue.
+Essa evidência confirma a execução automatizada no commit indicado. O PR #57
+foi aprovado e integrado em `develop`. A consolidação com o #58 preserva seus
+seis testes, adaptando a chamada `App()` para a injeção do armazenamento.
+O CI aprovado, por si só, não representa entrega na branch principal.
+
+## Cobertura adicional do incremento de integração
+
+| Arquivo desktop | Cenários | Cobertura adicional |
+| --- | ---: | --- |
+| `TelasUiTest` | 6 | Conjunto original do PR #57 preservado |
+| `FluxosInterfaceTest` | 6 | Configuração de API/conta, navegação e Mercado com cache |
+| `SessaoInterfaceTest` | 1 | Login troca o repositório e envia Bearer |
+| `FalhasInterfaceTest` | 3 | Mensagens distintas de conexão, resposta inválida e servidor indisponível; recuperação por Tentar de novo |
+| `ApiFixaInterfaceTest` | 1 | Primeira abertura com login e URL somente leitura, sem perder modo local |
+
+Total: **17 testes de interface Compose desktop**. As falhas de interface usam
+dublês de domínio; `ContratoRemotoTest` verifica a tradução das falhas HTTP/JSON
+com Ktor MockEngine. Isso não simula uma falha real do Codespace no aparelho.
+
+Os testes `FalhasDeRedeViewModelTest` também conferem que falhas de gravação
+mantêm o formulário e o conteúdo até uma nova tentativa bem-sucedida.
+São complementares e não declaram a issue #45 (Turbine) concluída.

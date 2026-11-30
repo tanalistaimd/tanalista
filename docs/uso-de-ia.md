@@ -90,3 +90,175 @@ edições concorrentes e os identificadores de navegação das versões anterior
 No emulador Android, o Codex verificou criação de lista e item, edição,
 remoção e desfazer, atualização do total, deep links e recriação da tela após
 trocar o tamanho da fonte.
+
+### API e persistência, #43/#44 (30/11/2026)
+
+**Ferramenta:** OpenCode (GPT-6.1 Sol Fast), solicitado por Vinicius.
+Base mobile: branch do PR #55; referência do backend: main `1b6ecdfa`, conforme
+correção explícita do solicitante. Não foram descartados documentos locais nem
+alterado o checkout de `../tanalista-api`.
+
+O assistente acrescentou Ktor, DTOs, configuração de URL pela interface,
+cadastro/login, SQLDelight, vínculo persistido entre IDs locais e UUIDs,
+cache por origem/usuário e persistência do Mercado. Documentou contrato,
+arquitetura e o limite: sem fila offline ou upload de compras, pois o backend
+ainda não oferece esse protocolo. Senha e Bearer ficam somente em memória.
+
+Verificações executadas durante o trabalho:
+
+- `gradlew.bat ktlintCheck detekt`: passou após correções de estilo e exclusão
+  dos arquivos gerados pelo SQLDelight da análise do código autoral.
+- `:composeApp:assembleDebug`: passou, gerando APK local.
+- Teste SQLite: fechamento e reabertura de arquivo real, com listas/itens/total.
+- MockEngine: falhas distintas, PATCH com opcionais e campo não editado,
+  isolamento de cache e preservação de compra na atualização.
+- Cadastro/login/perfil, credenciais ausentes do armazenamento, paginação além
+  de 100 itens e normalização Unicode também receberam testes.
+- Simulação Postman CLI 1.75.0: CIO real consumiu listas/itens e preservou cache
+  sob 503 JSON, 500 HTML e conexão recusada. Eventos HTTP conferidos no log local.
+  Busca pelo mock do proprietário não foi autenticada (CLI sem login);
+  fixtures de leitura foram derivadas do contrato Java da main, não da API viva.
+
+Verificação consolidada local: `ktlintCheck detekt :composeApp:desktopTest
+:composeApp:assembleDebug`, com `TANALISTA_SIMULATION_URL` configurada, passou
+com **77 testes**, incluindo seis de interface e o teste HTTP real da simulação.
+
+A suíte de interface exigiu lifecycle explícito no host de teste headless e
+cliques de navegação no dispatcher Main. Isso é infraestrutura de teste, não
+evidência de execução manual em aparelho.
+
+Permanecem necessários: revisão humana, CI remoto, teste Android em modo avião,
+release e teste por terceiro. A verificação real do Codespaces está registrada abaixo.
+Não foram inventadas métricas DORA, tempos de fluxo, retrospectiva ou vídeos.
+Não houve push, abertura de PR, atribuição nem fechamento de issues nesta execução.
+
+#### Verificação com o Codespaces disponibilizado pelo solicitante
+
+Depois da autorização do GitHub CLI e abertura do túnel **no Windows local**,
+o health real passou em uma asserção Postman (JSON/UP, exit code 0).
+Foi acrescentado e executado `ApiRealTest`, com CIO/repositório/SQLite reais:
+cadastro/login, perfil, CRUD, conflito de nome, reabertura sem sessão e preservação
+do Mercado ao atualizar. O teste passou e apagou suas listas. Uma conta sintética
+ficou sem dados, porque não há endpoint para excluir conta. Senha/token foram
+gerados em memória, sem relatórios ou arquivos de credenciais.
+
+Detalhes e comandos em `docs/integracao-api.md`. Não foi desligada a rede do
+Codespace nem validada a interface em Android: não havia dispositivo conectado.
+
+#### Retorno do teste manual no aparelho
+
+Vinicius conectou um Samsung SM-G780G (Android 13/API 33) e assumiu o roteiro
+manual. A instalação inicial foi bloqueada pelo verificador do aparelho; após
+intervenção do usuário, a instalação foi autorizada sem desativar proteções pelo
+assistente. O usuário relatou “sem conexão com a API” no formulário.
+
+O túnel e o `adb reverse` estavam ativos, e o health continuava UP. A inspeção do
+manifesto mesclado revelou que `src/androidDebug/AndroidManifest.xml` não estava
+vinculado ao source set Android debug. O build foi corrigido para declarar
+explicitamente esse caminho. O novo APK foi instalado com `adb install -r`,
+preservando dados. `ktlintCheck detekt assembleDebug processReleaseMainManifest`
+passou; XMLs mesclados confirmaram HTTP liberado somente em debug, não em release.
+O sucesso do login e dos demais fluxos na interface ainda depende do retorno
+do teste manual do usuário.
+
+#### Sessão esquecida logo após o login
+
+O usuário relatou que, ao entrar em “API e conta”, a tela principal voltava a
+pedir “Entre novamente em API e conta”. O caso foi reproduzido em teste de
+interface headless (`SessaoInterfaceTest`): após o login, nenhuma requisição a
+`listas` partia e o ViewModel continuava usando o repositório sem token.
+
+Causa: o `KoinApplication` não era reiniciado quando a revisão da sessão mudava,
+embora o repositório e o `ViewModelStoreOwner` fossem recriados. O ViewModel novo
+recebia o repositório antigo, sem Bearer, e o carregamento caía em
+`SESSAO_EXPIRADA`.
+
+Correção: cada revisão de sessão cria explicitamente um `Koin` com
+`koinApplication { }`, fornecido por `KoinContext`, e o fecha em `onDispose`
+junto com o `ViewModelStore`. O teste falhou antes e passa depois, verificando a
+rota `listas` com `Authorization: Bearer` e o desaparecimento do aviso. Nenhuma
+credencial real foi usada no teste.
+
+#### Validação Android pelo HTTPS público
+
+Com a porta do Codespace tornada pública pelo usuário, o assistente testou
+cadastro/login, criação de lista/item e Modo Mercado diretamente no Samsung
+SM-G780G. O crash ao digitar o nome foi identificado no logcat como
+`PatternSyntaxException`: Android não aceita a flag `(?U)`. Foi substituída
+por uma classe explícita de espaços Unicode nas implementações Android e desktop,
+com teste de regressão compartilhado.
+
+Após instalar o APK corrigido, passaram seis etapas via interface ADB:
+cadastro/login, lista confirmada na API, item confirmado na API, total R$ 12,58,
+reabertura em modo avião com Wi-Fi desligado e desmarcação offline persistida
+após outra reabertura. Conectividade restaurada e lista sintética removida ao
+final; nenhuma credencial registrada. Limites e evidências em
+`docs/integracao-api.md`. Revisão humana e merge continuam pendentes.
+
+O APK final com U+0085 foi posteriormente instalado e as seis etapas passaram
+novamente pelo HTTPS público. Durante a repetição, o assistente corrigiu somente
+o roteiro local de automação: a limpeza incompleta do campo concatenava a URL
+nova à anterior e causava erro de conexão. O roteiro agora seleciona todo o texto
+e verifica a URL antes de autenticar. Nenhuma mudança no app foi necessária para
+essa falha de automação.
+
+#### CRUD complementar no aparelho
+
+O assistente executou oito verificações adicionais por ADB no Samsung SM-G780G,
+contra o HTTPS público: autenticação, renomeação de lista, edição de nome e
+quantidade do item mantendo UUID, reabertura com edições preservadas, remoção
+de item, reabertura sem reaparecimento, exclusão confirmada de lista e nova
+reabertura sem reaparecimento. Escritas foram conferidas na API com a conta
+sintética da execução. Nenhuma mudança no código do app foi necessária; não
+restaram listas de teste, e senha/token permaneceram somente em memória.
+Não houve merge nem fechamento automático de issues.
+
+#### Preparação de assinatura Android
+
+Após o usuário gerar `release.jks` fora do repositório, o assistente preparou
+assinatura opcional por quatro variáveis de ambiente e uma task explícita
+`assembleSignedRelease`, sem incluir chave, alias privado ou senhas no Git.
+O procedimento interativo está em `docs/release-android.md`, incluindo backup,
+verificação com `apksigner`, build sem configuration cache/daemon e a diferença
+entre a chave Android e as chaves JWT do backend. Não foi solicitada senha pelo
+chat nem removido o app debug do aparelho. A issue #47 exige APK debug na release;
+o APK release assinado é preparação adicional, não substituto do teste externo.
+
+O usuário executou o script de build interativamente, sem compartilhar senhas.
+O assistente validou o APK final com `apksigner` (exit code 0, esquema v2,
+um assinante RSA 3072), conferiu pacote/versão e manifesto e registrou somente
+hashes do APK e certificado público em `docs/release-android.md`.
+O release não foi instalado sobre o debug nem publicado; validação de assinatura
+não equivale a teste funcional do APK release.
+
+#### Consolidação das issues #43, #44, #46 e #47
+
+O assistente incorporou `develop` (PR #57) na branch do #58, preservando os
+seis cenários de interface e os testes unitários Android do outro integrante.
+Os testes foram adaptados para `App(armazenamento)` com um host de lifecycle
+compartilhado; a dependência de UI test ficou apenas em `desktopTest`.
+A configuração detekt passou a permitir nomes descritivos em funções `@Test`,
+sem relaxar a regra de nomes do código de produção.
+
+Foram acrescentadas verificações de mensagens distintas e recuperação pelo
+ViewModel e pela interface, preservação do formulário quando salvar falha e
+snapshot intacto com HTML/HTTP 500. Os testes de domínio usam dublês e os de
+contrato usam MockEngine: não equivalem a derrubar o backend real no aparelho.
+
+O README ganhou instruções de instalação sem toolchain e o documento
+`aceitacao-sprint-2.md` relaciona cobertura e pendências das quatro issues,
+com formulário ainda não preenchido para o teste externo. Não foram inventados
+tempos, aprovação ou experiência de terceiros. A assinatura foi mantida sem
+segredos no Git; builds com credenciais exigem configuration cache desativado.
+Nenhuma release foi publicada e nenhuma issue foi fechada por esse trabalho.
+
+#### Endpoint fixo no APK de demonstração
+
+Por solicitação do usuário, o entrypoint Android passou a fornecer explicitamente
+o endpoint HTTPS do Codespace a `App`. O APK inicia em cadastro/login quando não
+há conta selecionada, mostra URL somente leitura e força essa origem também na
+autenticação (não apenas na tela). Desktop e testes sem o parâmetro mantêm URL
+editável. O modo local segue disponível e sua escolha é preservada ao reabrir.
+Contas de outro servidor não são associadas à nova origem; os caches não são
+apagados. Nenhuma credencial foi embutida. Foram adicionados testes do endpoint
+efetivo, da escolha local e da primeira abertura com URL não editável.

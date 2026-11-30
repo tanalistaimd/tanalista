@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 /** Implementação local usada pelo app enquanto as fontes de rede e persistência são integradas. */
+@Suppress("TooManyFunctions") // Uma operação por método da interface, mais a hidratação do cache.
 internal class RepositorioListasEmMemoria(
     private val agora: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : RepositorioListas {
@@ -28,6 +29,12 @@ internal class RepositorioListasEmMemoria(
     private var proximoIdItem = 1
 
     override val dados: StateFlow<DadosListas> = dadosMutaveis.asStateFlow()
+
+    internal fun substituir(dados: DadosListas) {
+        dadosMutaveis.value = dados
+        proximoIdLista = (dados.listas.maxOfOrNull { it.id } ?: 0) + 1
+        proximoIdItem = (dados.itens.maxOfOrNull { it.id } ?: 0) + 1
+    }
 
     override suspend fun carregar() = Unit
 
