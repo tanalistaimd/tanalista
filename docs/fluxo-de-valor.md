@@ -99,3 +99,108 @@ O maior intervalo observável está entre **abertura e aprovação**: 201,33 h, 
 5. Na retrospectiva `docs/retrospectiva-02.md`, registrar expressamente **Ivis** como responsável pelo prazo de revisão e relatar resultados e limitações, sem criar dados ausentes.
 
 **Conclusão provisória:** o diagnóstico de quatro PRs concluídas foi produzido e um gargalo provável foi identificado. A validação da melhora por uma semana continua pendente; por isso, a Issue #51 deve permanecer aberta até existirem evidências correspondentes.
+
+---
+
+## 7. Complemento do fluxo de valor — Sprint 2
+
+**Issue:** #51 — Medir fluxo de valor e testar melhoria na revisão  
+**Projeto:** TáNaLista  
+**Equipe:** Ivis, Thallys e Vinicius  
+**Responsável pelo acompanhamento dos prazos:** Ivis  
+**Período da observação complementar:** 30 de novembro de 2026
+
+### 7.1. Contextualização
+
+O diagnóstico inicial do fluxo de valor identificou que o intervalo entre a abertura e a aprovação de pull requests representava um possível gargalo no processo de desenvolvimento.
+
+A análise histórica das PRs #29, #30, #39 e #40 apresentou um tempo médio de 50,33 horas entre abertura e aprovação. Em metade dos casos, a primeira revisão registrada ocorreu após 48 horas.
+
+A partir desses resultados, foi proposta uma melhoria: acompanhar as pull requests prontas para revisão, buscando garantir a primeira avaliação humana em até 48 horas corridas.
+
+Essa prática depende da participação de toda a equipe. O desenvolvimento, as revisões e as aprovações são realizados colaborativamente, com cada integrante analisando contribuições produzidas pelos colegas.
+
+Ivis ficou responsável pelo acompanhamento dos indicadores e dos prazos, não pela realização individual de todas as revisões.
+
+### 7.2. Observação das revisões recentes
+
+Para observar o comportamento do processo durante a Sprint 2, foram analisadas as PRs #56, #57 e #58.
+
+| PR | Responsável pela contribuição | Primeira revisão | Tempo até a primeira revisão |
+|---|---|---|---:|
+| #56 — Diagnóstico do fluxo de valor | Ivis | Thallys | 0,57 hora |
+| #57 — Testes de interface | Ivis | Thallys | 0,79 hora |
+| #58 — API e persistência | Vinicius | Ivis | 2,38 horas |
+
+**Tempo médio até a primeira revisão:** 1,25 hora.
+
+**PRs revisadas em até 48 horas:** 3 de 3 (100%).
+
+Os registros demonstram a participação de diferentes integrantes nas revisões e reforçam o funcionamento colaborativo da equipe.
+
+As primeiras revisões não resultaram necessariamente em aprovação imediata. Em alguns casos, os revisores solicitaram ajustes ou apresentaram observações técnicas antes de aprovar o trabalho.
+
+Isso é importante porque a finalidade da revisão não é apenas reduzir o prazo de aprovação, mas contribuir para a qualidade da entrega.
+
+### 7.3. Tempo até a aprovação
+
+Além da primeira avaliação, foi observado o intervalo completo entre a abertura da PR e sua aprovação.
+
+| PR | Tempo entre abertura e aprovação |
+|---|---:|
+| #56 | 0,83 hora |
+| #57 | 5,62 horas |
+| #58 | 5,46 horas |
+| **Média** | **3,97 horas** |
+
+A comparação com a análise histórica apresenta os seguintes resultados:
+
+| Indicador | Linha de base histórica | Amostra recente |
+|---|---:|---:|
+| Tempo médio até aprovação | 50,33 horas | 3,97 horas |
+| Primeira revisão em até 48 horas | 50% | 100% |
+| Número de PRs analisadas | 4 | 3 |
+
+A redução observada foi significativa dentro das amostras utilizadas. Contudo, os conjuntos apresentam diferenças de complexidade, períodos e condições de trabalho.
+
+As PRs históricas #39 e #40 também atravessaram um fim de semana, enquanto os três casos recentes ocorreram no mesmo dia.
+
+Assim, os resultados indicam uma melhoria preliminar no tempo de revisão, mas não permitem afirmar que ela foi causada exclusivamente pela nova prática.
+
+### 7.4. Desenvolvimento e revisão colaborativos
+
+A revisão das pull requests foi uma responsabilidade compartilhada pelos integrantes do TáNaLista.
+
+Durante a Sprint 2, Ivis, Thallys e Vinicius participaram do desenvolvimento de diferentes funcionalidades, da análise das alterações propostas e das decisões sobre a incorporação do código.
+
+A PR #56, relacionada ao diagnóstico do fluxo de valor, recebeu de Thallys uma solicitação de ajustes antes de sua aprovação. O mesmo ocorreu com a PR #57, responsável pelos testes de interface.
+
+Na PR #58, desenvolvida por Vinicius, Ivis analisou a implementação e destacou pontos relacionados à persistência dos dados, à compatibilidade entre as alterações e à preservação dos testes automatizados.
+
+Após as correções e verificações, as contribuições foram aprovadas e integradas pelo fluxo de trabalho da equipe.
+
+Essas situações demonstram que a revisão cruzada serviu tanto para verificar requisitos técnicos quanto para promover a troca de conhecimentos entre os integrantes.
+
+A responsabilidade pelo acompanhamento do prazo de 48 horas permaneceu com Ivis, enquanto a responsabilidade pela execução das revisões continuou distribuída entre os participantes.
+
+### 7.5. Avaliação da melhoria
+
+A observação de 30 de novembro apresentou resultados favoráveis em relação ao tempo de primeira revisão.
+
+Entretanto, a issue #51 solicita a aplicação e a avaliação da melhoria durante pelo menos sete dias consecutivos.
+
+Os registros examinados ainda não comprovam esse acompanhamento semanal.
+
+Para completar a atividade, é necessário identificar a data de início da prática, registrar as PRs elegíveis durante o período, acompanhar a primeira resposta de revisão e documentar possíveis impedimentos.
+
+Os dias sem novas PRs também devem ser registrados, para evitar que a ausência de atividades seja confundida com cumprimento da meta.
+
+### 7.6. Conclusão parcial
+
+As revisões recentes mostram que a equipe conseguiu avaliar as três PRs analisadas em menos de 48 horas, com tempo médio de primeira revisão de 1,25 hora.
+
+A observação reforça a importância da colaboração, da comunicação entre os integrantes e da distribuição das responsabilidades de revisão.
+
+O acompanhamento de Ivis permitiu organizar os dados e compará-los com a linha de base histórica, mas os resultados são consequência do trabalho conjunto da equipe.
+
+**A melhoria ainda não pode ser considerada integralmente validada**, pois falta comprovar sua aplicação ao longo dos sete dias previstos na issue #51.
