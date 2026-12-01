@@ -386,3 +386,14 @@ O trabalho colaborativo e as revisões cruzadas garantiram que as contribuiçõe
 Assim, o principal aprendizado foi a importância de combinar o apoio da inteligência artificial com a autonomia técnica, a comunicação entre os integrantes e a validação humana das entregas.
 
 **Este complemento deve ser incorporado ao documento existente sem substituir os registros individuais de ferramentas, atividades e verificações já realizados pela equipe.**
+
+---
+
+## Documentação e vídeos da entrega — 30/11/2026
+
+**Ferramenta** Codex, a pedido de Thallys.
+
+O Codex incorporou os commits de documentação de Ivis em uma branch de
+entrega baseada na `main`. No registro de IA, manteve o texto da `main` e
+acrescentou o complemento de Ivis. Atualizou a tabela de vídeos do README
+e conferiu os títulos dos dois vídeos da Sprint 2 no YouTube.
