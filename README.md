@@ -5,7 +5,8 @@
 
 Aplicativo multiplataforma de listas de compras com **Modo Mercado**: planejar a
 compra em casa e, dentro do mercado, marcar o item comprado com o preço encontrado e
-acompanhar o total do carrinho em tempo real. Funciona integralmente offline.
+acompanhar o total do carrinho em tempo real. O modo local funciona offline;
+a integração remota preserva o último conteúdo e o Modo Mercado sem rede.
 
 > Listas de compras comuns registram nomes de produtos e pouco mais. Durante a compra
 > real falta outra coisa: quantidade, preço encontrado na gôndola, o que já foi pego e
@@ -69,12 +70,13 @@ sozinho. **Só entra no total o que foi marcado como comprado, pelo preço encon
 nunca o preço estimado no planejamento. Alteração estrutural da lista pede confirmação
 enquanto o modo está ativo.
 
-**Offline-first.** O aplicativo abre e é inteiramente utilizável sem rede: a base
-local é a fonte de leitura, as escritas entram em fila e sobem quando o sinal volta.
-O cenário que define o produto é o corredor do mercado sem sinal.
+**Offline.** No modo local, todo o planejamento e o Modo Mercado funcionam sem
+rede. No modo API, o app guarda o último conteúdo e permite registrar a compra
+offline. Fila de alterações de planejamento e sincronização posterior são
+planejadas, não implementadas nesta entrega.
 
-**Lista compartilhada.** A compra da casa é feita por mais de uma pessoa. A lista
-pertence a uma conta e pode ser compartilhada com outra.
+**Lista compartilhada (planejada).** Compartilhamento entre contas depende de
+endpoints ainda não implementados pelo backend.
 
 ## Como rodar
 
@@ -84,9 +86,11 @@ obrigatórios, limitados a 60 caracteres e únicos após normalização. As list
 aparecem da mais recentemente atualizada para a mais antiga: criar, renomear ou
 adicionar um item atualiza essa ordem. Cada cartão mostra `comprados/total`, com o
 total real de itens daquela lista (`0/0` quando vazia, `0/3` com três itens).
-O número de comprados permanece zero até a implementação da marcação da issue #14;
-o preview demonstra um exemplo com progresso preenchido. Os dados permanecem
-apenas em memória e são perdidos ao encerrar o aplicativo.
+Abra **Modo Mercado** no cartão da lista para informar o preço unitário encontrado
+e a quantidade levada de cada item comprado. O subtotal aparece no item, e o total
+fica no topo. É possível corrigir os valores ou desmarcar a compra. Ao voltar para
+as listas, o contador mostra as marcações da sessão. Listas, itens e registros de
+compra são persistidos com SQLDelight e sobrevivem ao encerramento do aplicativo.
 
 **Verificação manual da #8 no Android:** crie duas listas, abra a mais antiga e
 adicione dois itens. Ao voltar, ela deve aparecer primeiro com `0/2`, e a outra
@@ -113,6 +117,72 @@ O caminho do Android SDK vai em `local.properties`, que é de cada máquina e n�
 versionado. O Android Studio cria o arquivo no primeiro sync; para criar à mão,
 `sdk.dir=/caminho/para/o/Android/Sdk`.
 
+Para preparar o APK release com uma chave externa e verificar a assinatura,
+consulte [Assinatura Android e entrega por terceiro](docs/release-android.md).
+O APK debug exigido pela issue #47 continua disponível como artefato do CI.
+
+### Instalar o APK sem compilar
+
+Para testar em um Android **7.0/API 24 ou superior**, não é necessário instalar
+JDK, Gradle nem Android SDK:
+
+1. Consulte [Releases](https://github.com/tanalistaimd/tanalista/releases).
+   A release da Sprint 2 ainda depende da integração e publicação pela equipe.
+   Enquanto isso, um integrante pode fornecer o APK debug validado; a alternativa
+   é baixar `tanalista-debug` na execução de CI aprovada e extrair o ZIP.
+2. Confira o SHA-256 informado junto do APK e instale a partir da origem
+   confiável, seguindo os avisos do Android.
+3. Se já houver uma instalação com assinatura diferente, **pare e peça orientação**.
+   Não desinstale por conta própria: isso apaga os dados locais.
+4. Abra o app. Em **API e conta**, escolha **Usar somente neste aparelho** para
+   o MVP offline, ou configure a API HTTPS conforme a seção seguinte.
+5. Crie uma lista, adicione um item, abra **Modo Mercado** e marque 2 unidades
+   a R$ 6,29. O total deve ser **R$ 12,58**. Feche e reabra em modo avião:
+   lista, item e total devem continuar disponíveis.
+
+O roteiro e o formulário de evidência do teste externo estão em
+[Aceitação da Sprint 2](docs/aceitacao-sprint-2.md). A meta da issue #47 é uma
+pessoa **de fora do grupo** conseguir usar o app em menos de 15 minutos,
+contados desde o acesso ao README/download. Há feedback externo de uso com
+dificuldades iniciais; tempo e demais dados de comprovação ainda não foram informados.
+
+### API e conta
+
+O APK Android de demonstração já usa a origem fixa
+`https://opulent-space-lamp-jj599jg5qwpgf5q6q-8081.app.github.dev`.
+Na primeira instalação abre o cadastro/login, com a URL visível e não editável.
+Não há conta, senha ou token embutido. O Codespace precisa estar rodando, com a
+porta pública e autenticação da aplicação habilitada. Alterar o endpoint desse
+APK exige recompilar; não é um endereço de produção estável.
+
+1. No Android, entre ou crie sua conta na tela inicial; depois, **API e conta**
+   continua disponível no topo.
+2. No desktop, informe a origem da API, por exemplo `https://SEU-CODESPACE-8081.app.github.dev`.
+   O app acrescenta `/api/v1`; aceita também a origem terminada nesse prefixo.
+3. Informe e-mail e senha e escolha **Entrar** ou **Criar conta e entrar**.
+   No cadastro, a API exige senha de 12 a 128 caracteres.
+4. A URL e a última identidade ficam salvas; senha e token **não** são gravados.
+   Ao reiniciar, o app abre o cache. Entre novamente para atualizar ou salvar na API.
+5. Para a demonstração independente do backend, escolha **Usar somente neste
+   aparelho**: é uma base local separada, sem upload automático.
+
+**Codespaces privado não é liberado pelo token da aplicação.** Use um túnel
+autenticado do GitHub CLI ou um endpoint HTTPS acessível com autenticação real.
+Não exponha publicamente o modo `DEV_IDENTITY_ENABLED`.
+Veja [configuração e roteiro Android](docs/integracao-api.md), incluindo túnel,
+emulador, aparelho físico, execução com Compose e verificação offline.
+
+**Atualizar** na tela de listas refaz a carga completa. Sem rede, com erro do
+servidor ou sessão expirada, o último conteúdo continua disponível com aviso.
+Sem cache, aparece erro e **Tentar de novo**. Escritas remotas não são enfileiradas
+nem repetidas automaticamente. Compras são locais, pois a API ainda não as recebe.
+
+Arquitetura: [docs/arquitetura.md](docs/arquitetura.md).
+Simulação HTTP real sem backend: [postman/README.md](postman/README.md).
+No Linux sem ambiente gráfico, execute testes de interface com
+`xvfb-run -a ./gradlew :composeApp:desktopTest` após instalar
+`libgl1 libegl1 libfontconfig1 xvfb`, como no CI.
+
 ### Deep link
 
 O destino de detalhe da lista abre direto pelo endereço `tanalista://lista/{id}`.
@@ -123,13 +193,13 @@ adb shell am start -a android.intent.action.VIEW -d "tanalista://lista/1"
 ```
 
 O app mostra a lista de id 1, e o Voltar retorna à tela de listas. Um id inexistente
-mostra "Lista não encontrada". Enquanto os dados ficarem só em memória, abrir o link
-com o app fechado inicia o app sem listas e cai nesse mesmo caso.
+mostra "Lista não encontrada". Os IDs são locais ao aparelho/conta, persistidos
+com seu vínculo UUID remoto; esse deep link não é um link de compartilhamento.
 
 ### Tema e acessibilidade
 
 O app segue o tema claro ou escuro do sistema, com um esquema de cor Material 3 próprio
-(`ui/tema/Tema.kt`). As telas usam só as cores pelos papéis do tema, e um `Scaffold` na
+(`presentation/tema/Tema.kt`). As telas usam só as cores pelos papéis do tema, e um `Scaffold` na
 raiz afasta o conteúdo das barras do sistema. A Activity trata sozinha a troca de tema e a
 rotação, então as listas em memória não se perdem ao girar o aparelho ou mudar o modo.
 
@@ -151,9 +221,28 @@ serviço e percorra a tela de listas e a de detalhe deslizando para a direita.
 Percurso feito em 16/10, no emulador Android em português: as duas telas foram
 percorridas com o TalkBack, e todos os anúncios acima saíram como descritos.
 
-A URL da API é lida de configuração. Sem ela, o aplicativo sobe em modo local, com a
-implementação falsa do repositório — é o que permite rodar e demonstrar o app antes de
-o backend existir.
+### Estado das telas
+
+Listas, detalhes e Modo Mercado têm ViewModels multiplataforma. O Koin injeta o mesmo
+`RepositorioListas` nos três. A implementação combina SQLDelight com Ktor quando
+há uma conta remota selecionada. O domínio mantém as validações de nome e as
+regras do carrinho, sem importar infraestrutura.
+
+Ao abrir o app, a tela de listas começa vazia. Crie uma lista e adicione itens para ver
+o estado de sucesso. Um deep link para um ID inexistente mostra o erro e a opção
+**Tentar de novo**. O teste abaixo exercita também a falha de carga simulada e a
+transição de carregamento até a recuperação.
+
+```bash
+./gradlew :composeApp:desktopTest --tests '*EstadoDasListasTest' --tests '*ModulosTest'
+```
+
+Para conferir as falhas distintas e a recuperação pela interface:
+
+```bash
+./gradlew :composeApp:desktopTest --tests '*FalhasInterfaceTest' --tests '*FalhasDeRedeViewModelTest'
+./gradlew :composeApp:testDebugUnitTest
+```
 
 ## Estrutura
 

@@ -1,0 +1,14 @@
+simulation: tanalista-mobile
+routing: path
+mocks:
+  - routeKey: api
+    path: ../mocks/tanalista/config.yaml
+  - routeKey: indisponivel
+    path: ../mocks/tanalista/indisponivel.yaml
+    scenarios:
+      - overrides:
+          conditions:
+            error:
+              status_code: 503
+  - routeKey: proxy
+    path: ../mocks/proxy/config.yaml
