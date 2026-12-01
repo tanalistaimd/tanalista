@@ -16,12 +16,14 @@ a integração remota preserva o último conteúdo e o Modo Mercado sem rede.
 
 **UFRN/DIMAp · 2026.2 · Coorte B — online**
 
-## Videos
+## Vídeos das sprints
 
 | Sprint | Disciplina | Link |
 | --- | --- | --- |
-| S0 | Processos | [Video](https://drive.google.com/file/d/1NEeRK6f56SY1XePAM1vV2U4zZLVNjdLq/view?usp=drive_link) |
-| S0 | Dispositivos Móveis | [Video](https://drive.google.com/file/d/1aCfptLRS1EZXZ02XfxeIgZlD6x8DVuiZ/view?usp=drive_link) |
+| Sprint 0 | Processos | [Vídeo](https://drive.google.com/file/d/1NEeRK6f56SY1XePAM1vV2U4zZLVNjdLq/view?usp=drive_link) |
+| Sprint 0 | Dispositivos Móveis | [Vídeo](https://drive.google.com/file/d/1aCfptLRS1EZXZ02XfxeIgZlD6x8DVuiZ/view?usp=drive_link) |
+| Sprint 2 | Processos | [Vídeo](https://youtu.be/OosxSmUTiNc) |
+| Sprint 2 | Dispositivos Móveis | [Vídeo](https://youtu.be/2vE230LqKqg) |
 
 ## Equipe
 
@@ -340,12 +342,6 @@ mas não conta como valor entregue.
 
 O acordo de processo completo — cadência, cerimônias, rodízio de papéis e riscos —
 está em [`docs/dim0510/proposta.md`](docs/dim0510/proposta.md).
-
-## Vídeos das sprints
-
-| Sprint | DIM0510 — Processos | DIM0524 — Sistemas Móveis |
-| --- | --- | --- |
-| Sprint 0 | _[link]_ | _[link]_ |
 
 ## Licença
 
