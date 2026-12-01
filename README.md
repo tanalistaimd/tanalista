@@ -80,6 +80,9 @@ endpoints ainda não implementados pelo backend.
 
 ## Como rodar
 
+Para reproduzir a API e o app desktop juntos, siga o roteiro do
+[MVP com Docker Compose](#mvp-com-docker-compose).
+
 **Estado atual do incremento:** é possível criar, renomear, excluir e abrir listas
 para adicionar itens durante a execução do aplicativo. Nomes de listas são
 obrigatórios, limitados a 60 caracteres e únicos após normalização. As listas
@@ -120,6 +123,45 @@ versionado. O Android Studio cria o arquivo no primeiro sync; para criar à mão
 Para preparar o APK release com uma chave externa e verificar a assinatura,
 consulte [Assinatura Android e entrega por terceiro](docs/release-android.md).
 O APK debug exigido pela issue #47 continua disponível como artefato do CI.
+
+### MVP com Docker Compose
+
+Para subir a API, tenha Git, Docker com Compose v2 ou mais recente e Buildx,
+além de acesso à internet no primeiro build. Para abrir o cliente desktop,
+use também o JDK e o SDK descritos acima.
+
+```bash
+git clone https://github.com/tanalistaimd/tanalista.git
+cd tanalista
+docker compose up --build --wait
+docker compose ps
+```
+
+A API, o PostgreSQL e o serviço de código de barras devem aparecer como
+`healthy`. A API escuta em `http://127.0.0.1:8081` e o endpoint
+`/q/health/ready` retorna `UP`. O Compose gera e guarda as chaves do login
+em um volume local. Se a porta `8081` estiver ocupada, defina
+`TANALISTA_API_PORT` antes do `up` e use a mesma porta no cliente.
+
+```bash
+./gradlew :composeApp:run
+```
+
+1. No app desktop, abra **API e conta**, informe `http://127.0.0.1:8081`
+   e escolha **Criar conta e entrar** com um e-mail fictício e uma senha de
+   12 a 128 caracteres.
+2. Crie uma lista e adicione um item. Volte a **Minhas listas**, clique em
+   **Atualizar** e reabra a lista para conferir o item.
+3. Abra **Modo Mercado** e registre 2 unidades a R$ 6,29. Confira o total
+   de **R$ 12,58**.
+4. Execute `docker compose stop api`. Feche e reabra o app e confira o item
+   e o mesmo total no **Modo Mercado**, com os dados do cache.
+
+O APK Android de demonstração tem uma origem HTTPS fixa. A verificação
+com a API deste Compose usa o cliente desktop, onde a origem é editável.
+Para encerrar, execute `docker compose down`. O banco e as chaves são
+preservados nos volumes. O roteiro da daily e o registro do teste externo
+de menos de 10 minutos ficam na [aceitação da Sprint 2](docs/aceitacao-sprint-2.md).
 
 ### Instalar o APK sem compilar
 
@@ -230,11 +272,12 @@ regras do carrinho, sem importar infraestrutura.
 
 Ao abrir o app, a tela de listas começa vazia. Crie uma lista e adicione itens para ver
 o estado de sucesso. Um deep link para um ID inexistente mostra o erro e a opção
-**Tentar de novo**. O teste abaixo exercita também a falha de carga simulada e a
-transição de carregamento até a recuperação.
+**Tentar de novo**. Os testes com Turbine verificam as transições de estado,
+erros e recuperação, o evento de remoção e o total do carrinho. A suíte desktop
+e os testes unitários Android executam esses cenários no CI.
 
 ```bash
-./gradlew :composeApp:desktopTest --tests '*EstadoDasListasTest' --tests '*ModulosTest'
+./gradlew :composeApp:desktopTest --tests '*ViewModelsTurbineTest'
 ```
 
 Para conferir as falhas distintas e a recuperação pela interface:
@@ -293,6 +336,7 @@ mas não conta como valor entregue.
 5. Critérios de aceitação verificados no dispositivo Android
 6. Documentação afetada atualizada no mesmo PR
 7. Se consome a API: endpoint no contrato e teste contra a implementação falsa
+8. Se altera a execução do backend, validar `docker compose up --build --wait` em clone limpo
 
 O acordo de processo completo — cadência, cerimônias, rodízio de papéis e riscos —
 está em [`docs/dim0510/proposta.md`](docs/dim0510/proposta.md).

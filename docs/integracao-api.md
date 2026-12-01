@@ -13,6 +13,10 @@ Base da API: **main `1b6ecdfa`**, PR #87. Não foi alterado o checkout do backen
 
 ## Backend e Docker Compose
 
+O Compose deste repositório inclui cadastro e login locais sem preparação
+manual de chaves. Use o cliente desktop e siga o
+[roteiro de reprodução do MVP](../README.md#mvp-com-docker-compose).
+
 Em um clone limpo de `https://github.com/vbarbosadev/tanalista-api`, branch main:
 
 ```sh

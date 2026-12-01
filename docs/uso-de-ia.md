@@ -276,3 +276,21 @@ os testes atuais e os documentos exclusivos de `main`: retrospectiva 01 e
 prática XP no acordo de processo. Não é autorização para ignorar a aprovação
 obrigatória de `main`. Publicação e fechamento das issues dependem dos critérios
 reais; a meta externa de 15 minutos ainda não foi comprovada.
+
+### Issues #45 e #49 — 30/11/2026
+
+**Ferramenta** Codex, a pedido de Thallys.
+
+| Tarefa | O que a ferramenta fez | Como foi verificado |
+| --- | --- | --- |
+| #45 | Acrescentou Turbine em `commonTest` e oito cenários para listas, detalhe e Mercado | Oito cenários passaram tanto em `desktopTest` como em `testDebugUnitTest`. `ktlintCheck`, `detekt` e `assembleDebug` passaram localmente. |
+| #49 | Criou o Compose com autenticação local e preparou o roteiro de reprodução, a pauta da daily e o registro da medição | `ApiRealTest` passou contra a API local. Em clone limpo, o ensaio no desktop chegou a R$ 12,58 em 2min50s com caches disponíveis. Confirmação na daily e execução por alguém de fora do grupo pendentes. |
+
+#### Entrega complementar do PR #60 em main
+
+O usuário autorizou a consolidação dos testes Turbine e do Compose na entrega
+final. O assistente preparou uma branch baseada em `main`, incorporando o PR #60
+sem descartar o feedback externo e os documentos da integração anterior.
+O conflito neste registro foi resolvido mantendo as duas contribuições.
+A integração deve respeitar aprovação humana e CI, sem bypass. As pendências
+externas de #47/#49 e de processo não são encerradas pela preparação da release.
