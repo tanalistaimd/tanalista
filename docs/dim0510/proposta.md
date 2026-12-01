@@ -142,6 +142,7 @@ Um item sai de "Em revisão" quando **todas** valem:
 5. Critérios de aceitação verificados manualmente no dispositivo
 6. Documentação afetada atualizada no mesmo PR
 7. Se consome a API: endpoint no contrato e teste contra a implementação falsa, de modo que o item seja demonstrável com o backend fora do ar
+8. Se altera a execução do backend, validar `docker compose up --build --wait` em clone limpo
 
 Nenhuma condição admite exceção por prazo. Item que não cumpre volta para "Em progresso".
 
